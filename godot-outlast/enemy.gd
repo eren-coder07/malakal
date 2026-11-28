@@ -36,6 +36,7 @@ var last_step_phase := 0
 var voice: AudioStreamPlayer3D
 var steps: AudioStreamPlayer3D
 var loop_voice: AudioStreamPlayer3D
+var breath: AudioStreamPlayer3D
 var skel: Skeleton3D
 var bones := {}
 
@@ -75,10 +76,13 @@ func _ready() -> void:
 		loop_voice = _player3d(voice_loop, 14.0, 1.2)
 		(loop_voice.stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
 		(loop_voice.stream as AudioStreamWAV).loop_end = (loop_voice.stream as AudioStreamWAV).data.size() / 2
+	breath = _player3d("breath_raspy", 4.0, 1.5, true)
+	breath.volume_db = -80.0
+	breath.pitch_scale = 0.62 if kind == "monster" else (0.8 if kind == "rick" else randf_range(0.9, 1.1))
 
-func _player3d(snd: String, unit: float, y: float) -> AudioStreamPlayer3D:
+func _player3d(snd: String, unit: float, y: float, looped := false) -> AudioStreamPlayer3D:
 	var p := AudioStreamPlayer3D.new()
-	p.stream = Sfx.stream(snd, snd == voice_loop and snd != "")
+	p.stream = Sfx.stream(snd, (snd == voice_loop and snd != "") or looped)
 	p.unit_size = unit
 	p.max_distance = unit * 12.0
 	p.bus = "SFX"
@@ -107,6 +111,8 @@ func activate(m: Node) -> void:
 	active = true
 	if loop_voice and not loop_voice.playing:
 		loop_voice.play()
+	if breath and not breath.playing:
+		breath.play()
 
 func wake() -> void:
 	if not dormant:
@@ -121,6 +127,8 @@ func wake() -> void:
 		voice.play()
 	if loop_voice:
 		loop_voice.play()
+	if breath and not breath.playing:
+		breath.play()
 
 func pick_patrol() -> void:
 	target = main.random_floor_cell()
@@ -220,6 +228,9 @@ func _physics_process(delta: float) -> void:
 	if face != Vector3.ZERO:
 		look_dir = look_dir.lerp(face, clampf(8.0 * delta, 0.0, 1.0)).normalized()
 		rotation.y = atan2(-look_dir.x, -look_dir.z)
+	if breath:
+		var want_db := -2.0 if state == S.CHASE else -13.0
+		breath.volume_db = lerpf(breath.volume_db, want_db, 3.0 * delta)
 	var moving := dir != Vector3.ZERO
 	sway_t += delta * (spd * 2.4 if moving else 1.0)
 	# footsteps on every half-cycle of the walk

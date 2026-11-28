@@ -1,256 +1,110 @@
-[gd_scene load_steps=29 format=3]
+[gd_scene load_steps=10 format=3]
 
-[ext_resource type="Script" path="res://car.gd" id="1_pdh3w"]
-[ext_resource type="Material" path="res://materials/vinyl.tres" id="2_44jes"]
-[ext_resource type="Material" path="res://materials/gauge_glow.tres" id="3_7vh7l"]
-[ext_resource type="Material" path="res://materials/needle_red.tres" id="4_omvek"]
-[ext_resource type="Material" path="res://materials/metal_dark.tres" id="5_je4d0"]
-[ext_resource type="Material" path="res://materials/mirror.tres" id="6_367og"]
-[ext_resource type="PackedScene" path="res://scenes/arms.tscn" id="7_6lhov"]
-[ext_resource type="Script" path="res://arms.gd" id="8_163tv"]
-
-[sub_resource type="BoxMesh" id="BoxMesh_e5pkw"]
-material = ExtResource("2_44jes")
-size = Vector3(1.7, 0.26, 0.55)
-
-[sub_resource type="BoxMesh" id="BoxMesh_4hhjs"]
-material = ExtResource("2_44jes")
-size = Vector3(0.36, 0.14, 0.14)
-
-[sub_resource type="QuadMesh" id="QuadMesh_8m8sq"]
-material = ExtResource("3_7vh7l")
-size = Vector2(0.15, 0.15)
-
-[sub_resource type="BoxMesh" id="BoxMesh_08i5h"]
-material = ExtResource("4_omvek")
-size = Vector3(0.004, 0.06, 0.002)
-
-[sub_resource type="TorusMesh" id="TorusMesh_2rnyx"]
-material = ExtResource("2_44jes")
-inner_radius = 0.172
-outer_radius = 0.205
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_af31b"]
-material = ExtResource("2_44jes")
-top_radius = 0.045
-bottom_radius = 0.05
-height = 0.05
-
-[sub_resource type="BoxMesh" id="BoxMesh_3ocer"]
-material = ExtResource("2_44jes")
-size = Vector3(0.015, 0.012, 0.19)
-
-[sub_resource type="BoxMesh" id="BoxMesh_nsfgx"]
-material = ExtResource("2_44jes")
-size = Vector3(0.015, 0.012, 0.19)
-
-[sub_resource type="BoxMesh" id="BoxMesh_cr67l"]
-material = ExtResource("2_44jes")
-size = Vector3(0.015, 0.012, 0.19)
-
-[sub_resource type="BoxMesh" id="BoxMesh_ndicg"]
-material = ExtResource("5_je4d0")
-size = Vector3(1.75, 0.1, 1.3)
-
-[sub_resource type="BoxMesh" id="BoxMesh_0iysg"]
-material = ExtResource("2_44jes")
-size = Vector3(1.75, 0.22, 0.08)
-
-[sub_resource type="BoxMesh" id="BoxMesh_s72kp"]
-material = ExtResource("2_44jes")
-size = Vector3(0.09, 0.85, 0.12)
-
-[sub_resource type="BoxMesh" id="BoxMesh_bjyxu"]
-material = ExtResource("2_44jes")
-size = Vector3(0.07, 0.55, 1.5)
-
-[sub_resource type="BoxMesh" id="BoxMesh_a48cu"]
-material = ExtResource("2_44jes")
-size = Vector3(0.05, 0.14, 0.2)
-
-[sub_resource type="BoxMesh" id="BoxMesh_d053a"]
-material = ExtResource("2_44jes")
-size = Vector3(0.09, 0.85, 0.12)
-
-[sub_resource type="BoxMesh" id="BoxMesh_es8em"]
-material = ExtResource("2_44jes")
-size = Vector3(0.07, 0.55, 1.5)
-
-[sub_resource type="BoxMesh" id="BoxMesh_vk6sj"]
-material = ExtResource("2_44jes")
-size = Vector3(0.05, 0.14, 0.2)
-
-[sub_resource type="BoxMesh" id="BoxMesh_33prj"]
-material = ExtResource("2_44jes")
-size = Vector3(1.8, 0.07, 1.7)
-
-[sub_resource type="BoxMesh" id="BoxMesh_2tea6"]
-material = ExtResource("2_44jes")
-size = Vector3(1.8, 0.1, 0.1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_csvse"]
-material = ExtResource("6_367og")
-size = Vector3(0.26, 0.07, 0.03)
+[ext_resource type="Script" path="res://car.gd" id="1_hfp3w"]
+[ext_resource type="PackedScene" path="res://assets/chars/jeep/jeep.fbx" id="2_uibu2"]
+[ext_resource type="ArrayMesh" path="res://assets/chars/jeep/wheel_rest.res" id="3_fku5r"]
+[ext_resource type="ArrayMesh" path="res://assets/chars/jeep/wheel_FL.res" id="4_mgn4c"]
+[ext_resource type="ArrayMesh" path="res://assets/chars/jeep/wheel_FR.res" id="5_8c7p5"]
+[ext_resource type="ArrayMesh" path="res://assets/chars/jeep/wheel_RL.res" id="6_kqvdg"]
+[ext_resource type="ArrayMesh" path="res://assets/chars/jeep/wheel_RR.res" id="7_nibp3"]
+[ext_resource type="PackedScene" path="res://scenes/arms.tscn" id="8_30wqa"]
+[ext_resource type="Script" path="res://arms.gd" id="9_wqduh"]
 
 [node name="Car" type="Node3D"]
-script = ExtResource("1_pdh3w")
+script = ExtResource("1_hfp3w")
+steer_center = Vector3(0.0391771, 0.117826, 0.00411145)
+steer_axis = Vector3(-0.000309811, -0.271075, 0.962558)
+steer_radius = 0.0251692
+body_xf = Transform3D(-10.4572, 0.946862, -9.17939e-07, 0.946862, 10.4572, 0, 9.14199e-07, -8.27773e-08, -10.5, 0, -0.0525, 0)
+skin_map = {
+"JeepExterior-01_INST": {
+"albedo": "res://assets/chars/jeep/Jeep_Texture_A_D.png",
+"metal": "res://assets/chars/jeep/Jeep_Texture_A_M.png",
+"normal": "res://assets/chars/jeep/Jeep_Texture_A_N.png"
+},
+"JeepInterior-01_INST": {
+"albedo": "res://assets/chars/jeep/Jeep_Texture_B_D.png",
+"emit": "res://assets/chars/jeep/Jeep_Texture_B_SelfIllum.png",
+"normal": "res://assets/chars/jeep/Jeep_Texture_B_N.png"
+},
+"JeepLights-01_Mat": {
+"color": Color(1, 0.95, 0.8, 1),
+"emit_color": Color(1, 0.9, 0.7, 1),
+"emit_energy": 1.6
+},
+"JeepRadio-01_INST": {
+"albedo": "res://assets/chars/jeep/JeepRadio-01a_D.png"
+},
+"JeepWindow-01_INST": {
+"glass": true
+},
+"Needle-01_INST": {
+"color": Color(0.9, 0.1, 0.05, 1),
+"emit_color": Color(1, 0.2, 0.1, 1),
+"emit_energy": 1.2
+}
+}
 
-[node name="Seat" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 1.22, 0.1)
+[node name="Chassis" type="Node3D" parent="."]
 
-[node name="Camera3D" type="Camera3D" parent="Seat"]
+[node name="Body" type="Node3D" parent="Chassis"]
+transform = Transform3D(-10.4572, 0.946862, -9.17939e-07, 0.946862, 10.4572, 0, 9.14199e-07, -8.27773e-08, -10.5, 0, -0.0525, 0)
+
+[node name="Jeep" type="Node3D" parent="Chassis/Body" instance=ExtResource("2_uibu2")]
+
+[node name="ChassisParts" type="MeshInstance3D" parent="Chassis/Body"]
+mesh = ExtResource("3_fku5r")
+
+[node name="Wheel_FL" type="MeshInstance3D" parent="Chassis/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0701047, 0.0365766, 0.136859)
+mesh = ExtResource("4_mgn4c")
+metadata/radius = 0.400808
+
+[node name="Wheel_FR" type="MeshInstance3D" parent="Chassis/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0697767, 0.0498061, 0.137329)
+mesh = ExtResource("5_8c7p5")
+metadata/radius = 0.3946
+
+[node name="Wheel_RL" type="MeshInstance3D" parent="Chassis/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0701047, 0.0365766, -0.0896483)
+mesh = ExtResource("6_kqvdg")
+metadata/radius = 0.400808
+
+[node name="Wheel_RR" type="MeshInstance3D" parent="Chassis/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0698663, 0.0509732, -0.0891785)
+mesh = ExtResource("7_nibp3")
+metadata/radius = 0.398276
+
+[node name="Seat" type="Node3D" parent="Chassis"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.285999, 1.35058, 0.56583)
+
+[node name="Camera3D" type="Camera3D" parent="Chassis/Seat"]
+near = 0.04
 far = 120.0
 
-[node name="Dash" type="Node3D" parent="."]
-
-[node name="DashBody" type="Node3D" parent="Dash"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -0.72)
-
-[node name="Mesh" type="MeshInstance3D" parent="Dash/DashBody"]
-mesh = SubResource("BoxMesh_e5pkw")
-
-[node name="Binnacle" type="Node3D" parent="Dash"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 0.97, -0.62)
-
-[node name="Mesh" type="MeshInstance3D" parent="Dash/Binnacle"]
-mesh = SubResource("BoxMesh_4hhjs")
-
-[node name="Gauge" type="MeshInstance3D" parent="Dash"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 0.97, -0.545)
-mesh = SubResource("QuadMesh_8m8sq")
-
-[node name="GaugeText" type="Label3D" parent="Dash"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 0.915, -0.542)
-pixel_size = 0.0016
-modulate = Color(1, 0.8, 0.5, 1)
-text = "0      40      80"
-font_size = 22
-
-[node name="Needle" type="Node3D" parent="Dash"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 0.97, -0.538)
-
-[node name="Mesh" type="MeshInstance3D" parent="Dash/Needle"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
-mesh = SubResource("BoxMesh_08i5h")
-
-[node name="Wheel" type="Node3D" parent="Dash"]
-transform = Transform3D(1, 0, 0, 0, 0.615662, -0.788011, 0, 0.788011, 0.615662, -0.38, 0.8, -0.27)
-
-[node name="Spin" type="Node3D" parent="Dash/Wheel"]
-
-[node name="Rim" type="MeshInstance3D" parent="Dash/Wheel/Spin"]
-mesh = SubResource("TorusMesh_2rnyx")
-
-[node name="Hub" type="MeshInstance3D" parent="Dash/Wheel/Spin"]
-mesh = SubResource("CylinderMesh_af31b")
-
-[node name="Spoke_90" type="MeshInstance3D" parent="Dash/Wheel/Spin"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.81707e-18, 0, 0.095)
-mesh = SubResource("BoxMesh_3ocer")
-
-[node name="Spoke_210" type="MeshInstance3D" parent="Dash/Wheel/Spin"]
-transform = Transform3D(-0.5, 0, -0.866025, 0, 1, 0, 0.866025, 0, -0.5, -0.0822724, 0, -0.0475)
-mesh = SubResource("BoxMesh_nsfgx")
-
-[node name="Spoke_330" type="MeshInstance3D" parent="Dash/Wheel/Spin"]
-transform = Transform3D(-0.5, 0, 0.866025, 0, 1, 0, -0.866025, 0, -0.5, 0.0822724, 0, -0.0475)
-mesh = SubResource("BoxMesh_cr67l")
-
-[node name="GripL" type="Marker3D" parent="Dash/Wheel/Spin"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.145, 0, -0.125)
-
-[node name="GripR" type="Marker3D" parent="Dash/Wheel/Spin"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.145, 0, -0.125)
-
-[node name="Hood" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -1.62)
-
-[node name="Mesh" type="MeshInstance3D" parent="Hood"]
-mesh = SubResource("BoxMesh_ndicg")
-
-[node name="Cowl" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, -0.98)
-
-[node name="Mesh" type="MeshInstance3D" parent="Cowl"]
-mesh = SubResource("BoxMesh_0iysg")
-
-[node name="APillar_-8" type="Node3D" parent="."]
-transform = Transform3D(0.987688, -0.156434, 0, 0.156434, 0.987688, 0, 0, 0, 1, -0.86, 1.38, -0.98)
-
-[node name="Mesh" type="MeshInstance3D" parent="APillar_-8"]
-mesh = SubResource("BoxMesh_s72kp")
-
-[node name="DoorPanel_-8" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8944, 0.92, -0.1)
-
-[node name="Mesh" type="MeshInstance3D" parent="DoorPanel_-8"]
-mesh = SubResource("BoxMesh_bjyxu")
-
-[node name="SideMirror_-8" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.032, 1.12, -0.95)
-
-[node name="Mesh" type="MeshInstance3D" parent="SideMirror_-8"]
-mesh = SubResource("BoxMesh_a48cu")
-
-[node name="APillar_8" type="Node3D" parent="."]
-transform = Transform3D(0.987688, 0.156434, 0, -0.156434, 0.987688, 0, 0, 0, 1, 0.86, 1.38, -0.98)
-
-[node name="Mesh" type="MeshInstance3D" parent="APillar_8"]
-mesh = SubResource("BoxMesh_d053a")
-
-[node name="DoorPanel_8" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8944, 0.92, -0.1)
-
-[node name="Mesh" type="MeshInstance3D" parent="DoorPanel_8"]
-mesh = SubResource("BoxMesh_es8em")
-
-[node name="SideMirror_8" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.032, 1.12, -0.95)
-
-[node name="Mesh" type="MeshInstance3D" parent="SideMirror_8"]
-mesh = SubResource("BoxMesh_vk6sj")
-
-[node name="Roof" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.78, -0.05)
-
-[node name="Mesh" type="MeshInstance3D" parent="Roof"]
-mesh = SubResource("BoxMesh_33prj")
-
-[node name="WindshieldTop" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -0.98)
-
-[node name="Mesh" type="MeshInstance3D" parent="WindshieldTop"]
-mesh = SubResource("BoxMesh_2tea6")
-
-[node name="RearMirror" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -0.9)
-
-[node name="Mesh" type="MeshInstance3D" parent="RearMirror"]
-mesh = SubResource("BoxMesh_csvse")
-
-[node name="HeadlightL" type="SpotLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.99863, 0.052336, 0, -0.052336, 0.99863, -0.62, 0.78, -2.35)
+[node name="HeadlightL" type="SpotLight3D" parent="Chassis"]
+transform = Transform3D(1, 0, 0, 0, 0.994522, 0.104528, 0, -0.104528, 0.994522, -0.62, 0.8, -2.18)
 light_color = Color(1, 0.94, 0.8, 1)
-light_energy = 7.0
+light_energy = 13.0
 spot_range = 85.0
-spot_angle = 32.0
-spot_angle_attenuation = 0.7
+spot_angle = 36.0
+spot_angle_attenuation = 0.5
 
-[node name="HeadlightR" type="SpotLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.99863, 0.052336, 0, -0.052336, 0.99863, 0.62, 0.78, -2.35)
+[node name="HeadlightR" type="SpotLight3D" parent="Chassis"]
+transform = Transform3D(1, 0, 0, 0, 0.994522, 0.104528, 0, -0.104528, 0.994522, 0.62, 0.8, -2.18)
 light_color = Color(1, 0.94, 0.8, 1)
-light_energy = 7.0
+light_energy = 13.0
 spot_range = 85.0
-spot_angle = 32.0
-spot_angle_attenuation = 0.7
+spot_angle = 36.0
+spot_angle_attenuation = 0.5
 
-[node name="DashLight" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 1.1, -0.35)
+[node name="DashLight" type="OmniLight3D" parent="Chassis"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.285999, 1.15058, 0.11583)
 light_color = Color(1, 0.7, 0.4, 1)
-light_energy = 0.12
-omni_range = 1.2
+light_energy = 0.35
+omni_range = 2.6
 
-[node name="Arms" type="Node3D" parent="." instance=ExtResource("7_6lhov")]
-script = ExtResource("8_163tv")
-shoulder_l = Vector3(-0.62, 1.02, 0.02)
-shoulder_r = Vector3(-0.14, 1.02, 0.02)
+[node name="Arms" type="Node3D" parent="Chassis" instance=ExtResource("8_30wqa")]
+script = ExtResource("9_wqduh")
+shoulder_l = Vector3(-0.495999, 1.05058, 0.66583)
+shoulder_r = Vector3(-0.0759991, 1.05058, 0.66583)

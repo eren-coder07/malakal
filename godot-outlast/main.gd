@@ -32,6 +32,8 @@ var alerted := {}
 var blackout_t := 0.0
 var ending := false
 var test_mode := false
+var live := false
+var scare_t := 28.0
 
 func _ready() -> void:
 	rng.seed = 1337
@@ -60,6 +62,7 @@ func _ready() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		Sfx.loop("ambient_drone", -9.0, "Ambience")
 		Sfx.loop("wind_rain", -22.0, "Ambience")
+		live = true
 		Sfx.play("door_slam", -1.0)
 		player.add_shake(0.9)
 		hud.say("HOW TO PLAY\nFind the 3 founder pages, unlock the east gate and escape.\nN night vision (uses battery)  ·  F flashlight  ·  E interact  ·  SHIFT run  ·  CTRL crouch", 8.0)
@@ -124,6 +127,7 @@ func chase_intensity() -> float:
 func on_enemy_alert(e) -> void:
 	if chasers() == 1:
 		Sfx.play("alert_sting", -7.0)
+		Sfx.play("violin_screech", -9.0)
 	if not alerted.has(e.kind):
 		alerted[e.kind] = true
 		var lines := {
@@ -206,6 +210,7 @@ func interact() -> void:
 		"doc":
 			docs_found += 1
 			Sfx.play("paper", -2.0)
+			Sfx.play("riser", -6.0)
 			hud.say(NOTES[(docs_found - 1) % NOTES.size()], 8.0)
 			_story_event(docs_found)
 		"battery":
@@ -255,7 +260,25 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e is InputEventMouseButton and e.pressed and game_state == "play" and not get_tree().paused:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
-func _process(_delta: float) -> void:
+func _random_scare() -> void:
+	var pool := ["whisper_1", "whisper_2", "whisper_3", "distant_scream", "knock", "floor_creak", "chains", "metal_scrape", "music_box", "whisper_2", "floor_creak"]
+	var nm: String = pool[randi() % pool.size()]
+	var ang: float = player.yaw + PI + randf_range(-1.3, 1.3)
+	var d := randf_range(5.0, 11.0)
+	var pos: Vector3 = player.global_position + Vector3(-sin(ang) * d, 1.3, -cos(ang) * d)
+	Sfx.play3d(nm, pos, randf_range(-1.0, 4.0), randf_range(0.92, 1.05), 7.0)
+	var tags := {"distant_scream": "(a distant scream)", "knock": "(knocking)", "chains": "(chains rattling)", "metal_scrape": "(metal scraping)"}
+	if tags.has(nm):
+		Game.say(tags[nm], 2.2)
+	elif nm.begins_with("whisper"):
+		Game.say("(whispers)", 2.0)
+
+func _process(delta: float) -> void:
+	if live and game_state == "play" and not get_tree().paused:
+		scare_t -= delta
+		if scare_t <= 0.0:
+			scare_t = randf_range(22.0, 46.0) * (1.0 - 0.17 * docs_found)
+			_random_scare()
 	if player.nv_on:
 		env.ambient_light_color = Color(0.3, 1.0, 0.4)
 		env.ambient_light_energy = 0.85
@@ -507,6 +530,20 @@ func _selftest() -> void:
 	_check(pri.active and pri.loop_voice.playing, "priest wakes and chants (3D audio loop)")
 	pri.active = false
 	pri.position = Vector3(-50, 0, -50)
+	# --- scary audio: random 3D scares spawn positional players; enemies breathe
+	var n3d_before := 0
+	for ch in get_children():
+		if ch is AudioStreamPlayer3D:
+			n3d_before += 1
+	for i in 6:
+		_random_scare()
+	var n3d_after := 0
+	for ch in get_children():
+		if ch is AudioStreamPlayer3D:
+			n3d_after += 1
+	_check(n3d_after >= n3d_before + 6, "random scare sounds spawn as 3D audio (%d new)" % (n3d_after - n3d_before))
+	_check(mon.breath != null and mon.breath.stream != null and pri.breath != null, "enemies have raspy-breath audio")
+	_check(mon.breath.playing, "monster breathing plays after waking")
 	var lamps_node: Node = $Level/Lamps
 	blackout(0.5)
 	await get_tree().process_frame

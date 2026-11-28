@@ -1,15 +1,15 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="PackedScene" path="res://assets/models/dead_quiver_trunk/dead_quiver_trunk.gltf" id="1_cf7n1"]
+[ext_resource type="PackedScene" path="res://assets/models/dead_quiver_trunk/dead_quiver_trunk.gltf" id="1_oo5gf"]
 
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_pa7sv"]
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_k862i"]
 height = 1.99411
 radius = 0.25
 
 [node name="TreeA" type="StaticBody3D"]
 
-[node name="Model" type="Node3D" parent="." instance=ExtResource("1_cf7n1")]
+[node name="Model" type="Node3D" parent="." instance=ExtResource("1_oo5gf")]
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0172627, 1.00889, 0.0029795)
-shape = SubResource("CylinderShape3D_pa7sv")
+shape = SubResource("CylinderShape3D_k862i")

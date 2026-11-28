@@ -27,6 +27,8 @@ var stall_done := false
 var scare_done := false
 var t := 0.0
 var finished_drive := false
+var crow_t := 9.0
+var howl_i := 0
 
 var beats: Array = []
 
@@ -131,7 +133,20 @@ func _drive_logic() -> void:
 	while beat_i < beats.size() and off >= beats[beat_i][0]:
 		var b: Array = beats[beat_i]
 		Game.say(b[2], b[3], b[1])
+		if b[1] == "RADIO":
+			var creepy: bool = beat_i >= 4
+			Sfx.play("radio_garble", -9.0 if creepy else -14.0, 0.8 if creepy else 1.0)
+			if creepy:
+				Sfx.play("whisper_2", -8.0)
 		beat_i += 1
+	crow_t -= get_process_delta_time()
+	if crow_t <= 0.0:
+		crow_t = randf_range(13.0, 26.0)
+		var a := randf() * TAU
+		Sfx.play3d("crow_%d" % randi_range(1, 2), car.global_position + Vector3(cos(a) * 22.0, 6.0, sin(a) * 22.0), -3.0, randf_range(0.9, 1.1), 20.0)
+	if howl_i < 2 and off >= [250.0, 470.0][howl_i]:
+		howl_i += 1
+		Sfx.play("wolf_howl", -8.0, 1.0 - 0.15 * howl_i, "Ambience")
 	# the radio fades from music into static, then dies with the engine
 	var k := clampf((off - 330.0) / 120.0, 0.0, 1.0)
 	if car.engine_on:
@@ -150,6 +165,13 @@ func _drive_logic() -> void:
 
 func _on_car_dead() -> void:
 	Game.say("Fine. I'll walk.", 3.5, "ELIAS")
+	await get_tree().create_timer(3.2).timeout
+	if mode == Mode.DRIVE:
+		Sfx.play3d("knock", car.global_position + car.global_transform.basis.x * 1.6 + Vector3(0, 1.2, 0), 2.0, 1.0, 5.0)
+		Game.say("…Did something just knock on the glass?", 3.5, "ELIAS")
+		await get_tree().create_timer(2.2).timeout
+		if mode == Mode.DRIVE:
+			Sfx.play3d("whisper_3", car.global_position + car.global_transform.basis.x * -0.5 + car.global_transform.basis.z * 1.1 + Vector3(0, 1.2, 0), 1.0, 1.0, 3.0)
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_E:
@@ -161,6 +183,7 @@ func _unhandled_input(e: InputEvent) -> void:
 func _exit_car() -> void:
 	mode = Mode.EXITING
 	hud.prompt_label.text = ""
+	car.open_door(true)
 	await Game.fade_to(1.0, 0.5)
 	Sfx.play("door_creak", -8.0)
 	player.global_position = car.global_position + car.global_transform.basis.x * -2.6 + Vector3(0, 0.05, 0)
@@ -173,6 +196,7 @@ func _exit_car() -> void:
 	await Game.fade_to(0.0, 0.7)
 	mode = Mode.FOOT
 	Game.say("Rain. Mud. A dead engine. This is how every good story starts.", 5.0, "ELIAS")
+	Sfx.play3d("chains", Vector3(40, 1.5, -640), 1.0, 1.0, 10.0)
 
 func _foot_logic() -> void:
 	var d: float = player.global_position.distance_to(door_spot.global_position)
@@ -185,6 +209,8 @@ func _foot_logic() -> void:
 		priest_window.visible = true
 		flash = 1.2
 		Sfx.play("alert_sting", -6.0)
+		Sfx.play("violin_screech", -8.0)
+		Sfx.play3d("music_box", Vector3(30, 12, -704), 0.0, 1.0, 16.0)
 		Game.say("…Did something just move up there?", 4.0, "ELIAS")
 
 func _enter_house() -> void:
@@ -223,12 +249,28 @@ func harness(dir: String) -> void:
 	await _shot(dir, "31_drive_road")
 	_place_car(335.0, 12.0)
 	await _shot(dir, "32_drive_curve")
+	car.use_sim = true
+	car.sim_gas = 0.0
+	car.sim_steer = 1.0
+	await _frames(40)
+	await _shot(dir, "32b_turning_left")
+	car.sim_steer = -1.0
+	await _frames(60)
+	await _shot(dir, "32c_turning_right")
+	car.use_sim = false
+	car.sim_steer = 0.0
+	_place_car(335.0, 12.0)
 	_place_car(road_len - 75.0, 9.0)
 	await get_tree().create_timer(2.5).timeout
 	await _shot(dir, "33_engine_dying")
 	await get_tree().create_timer(4.0).timeout
 	await _exit_car()
 	await _shot(dir, "34_on_foot_by_car")
+	var cp: Vector3 = car.global_position
+	player.global_position = cp + Vector3(-4.6, 0.05, -3.6)
+	player.yaw = deg_to_rad(-128.0)
+	player.pitch = 0.0
+	await _shot(dir, "34b_parked_jeep")
 	player.global_position = Vector3(40, 0.05, -628)
 	player.yaw = 0.0
 	player.pitch = 0.05
@@ -254,6 +296,28 @@ func _selftest() -> void:
 	_check(car.cam.current, "car camera is active at start")
 	_check(not player.visible and mode == Mode.DRIVE, "player hidden while driving")
 	car.use_sim = true
+	car.sim_gas = 1.0
+	# --- real car: four wheels, steering wheel bone, hands follow the rim
+	_check(car.wheels.size() == 4, "car has 4 separate wheels")
+	_check(car.bone.has("steer") and car.bone.has("door") and car.bone.has("speed"), "jeep rig bones found (steering wheel, door, speedometer)")
+	car.use_sim = true
+	car.sim_gas = 0.0
+	car.sim_steer = 0.0
+	await _frames(6)
+	var hand_straight: Vector3 = car.arms.target["L"]
+	var spin0: float = car.spin
+	car.sim_steer = 1.0
+	car.speed = 8.0
+	await _frames(25)
+	var hand_turned: Vector3 = car.arms.target["L"]
+	_check(hand_straight.distance_to(hand_turned) > 0.05, "hands rotate with the steering wheel (%.2f m)" % hand_straight.distance_to(hand_turned))
+	_check(car.spin > spin0 + 1.0, "wheels spin with speed")
+	var fl: Basis = (car.wheels["FL"] as Node3D).basis
+	var rl: Basis = (car.wheels["RL"] as Node3D).basis
+	_check(absf(fl.get_euler().y) > 0.1 and absf(rl.get_euler().y) < 0.01, "front wheels steer, rear wheels stay straight")
+	car.sim_steer = 0.0
+	car.steer = 0.0
+	_place_car(4.0, 0.0)
 	car.sim_gas = 1.0
 	var max_lat := 0.0
 	var frames := 0

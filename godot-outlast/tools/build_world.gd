@@ -386,116 +386,244 @@ func _estate_scene() -> void:
 		n += 1
 	save_scene(root, "res://scenes/world/estate.tscn")
 
+# ------------------------------------------------------------ the real Outlast Jeep
+const JEEP_SCALE := 10.5
+var _uf := PackedInt32Array()
+
+func _find(x: int) -> int:
+	while _uf[x] != x:
+		_uf[x] = _uf[_uf[x]]
+		x = _uf[x]
+	return x
+
+## mesh-local (Z-up) -> scene (Y-up) used by the imported skinned Jeep
+func _s(v: Vector3) -> Vector3:
+	return Vector3(v.x, v.z, -v.y)
+
+func _mat_from(path_d: String, path_n := "") -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = load(path_d)
+	if path_n != "":
+		m.normal_enabled = true
+		m.normal_texture = load(path_n)
+	m.roughness = 0.7
+	return m
+
+func _jeep_split() -> Dictionary:
+	var J := "res://assets/chars/jeep/"
+	var node: Node = load(J + "jeep.fbx").instantiate()
+	var sk: Skeleton3D = node.get_node("Skeleton3D")
+	var mi: MeshInstance3D = sk.get_child(0)
+	var mesh: ArrayMesh = mi.mesh
+	# ---- steering wheel: the vertices skinned to bone "steeringwheel" (centre + disc normal)
+	var bone_idx := -1
+	for i in sk.get_bone_count():
+		if sk.get_bone_name(i).ends_with("steeringwheel"):
+			bone_idx = i
+	var skin_idx := 0
+	for i in mi.skin.get_bind_count():
+		if mi.skin.get_bind_name(i).ends_with("steeringwheel"):
+			skin_idx = i
+	var pts := PackedVector3Array()
+	for si in mesh.get_surface_count():
+		var arr := mesh.surface_get_arrays(si)
+		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var bn = arr[Mesh.ARRAY_BONES]
+		var wt = arr[Mesh.ARRAY_WEIGHTS]
+		var per: int = bn.size() / v.size()
+		for i in v.size():
+			for k in per:
+				if int(bn[i * per + k]) == skin_idx and wt[i * per + k] > 0.5:
+					pts.append(v[i])
+	var c := Vector3.ZERO
+	for p in pts:
+		c += p
+	c /= pts.size()
+	var xx := 0.0
+	var xy := 0.0
+	var xz := 0.0
+	var yy := 0.0
+	var yz := 0.0
+	var zz := 0.0
+	var rad := 0.0
+	for p in pts:
+		var d := p - c
+		xx += d.x * d.x; xy += d.x * d.y; xz += d.x * d.z
+		yy += d.y * d.y; yz += d.y * d.z; zz += d.z * d.z
+	var cov := Basis(Vector3(xx, xy, xz), Vector3(xy, yy, yz), Vector3(xz, yz, zz))
+	cov = Basis(cov.x + Vector3(1e-9, 0, 0), cov.y + Vector3(0, 1e-9, 0), cov.z + Vector3(0, 0, 1e-9))
+	var inv := cov.inverse()
+	var ax := Vector3(0, 1, 0)
+	for i in 30:
+		ax = (inv * ax).normalized()
+	var ax_s := _s(ax)
+	if ax_s.z < 0.0:
+		ax_s = -ax_s
+	var c_s := _s(c)
+	for p in pts:
+		var d2 := _s(p) - c_s
+		d2 -= ax_s * d2.dot(ax_s)
+		rad = maxf(rad, d2.length())
+	# ---- split the wheels out of the "JeepWheel" surface (index 2) by connected component
+	var arr2 := mesh.surface_get_arrays(2)
+	var v2: PackedVector3Array = arr2[Mesh.ARRAY_VERTEX]
+	var n2: PackedVector3Array = arr2[Mesh.ARRAY_NORMAL]
+	var u2: PackedVector2Array = arr2[Mesh.ARRAY_TEX_UV]
+	var i2: PackedInt32Array = arr2[Mesh.ARRAY_INDEX]
+	_uf.resize(v2.size())
+	for i in v2.size():
+		_uf[i] = i
+	for t in range(0, i2.size(), 3):
+		var a0 := _find(i2[t])
+		_uf[_find(i2[t + 1])] = a0
+		_uf[_find(i2[t + 2])] = a0
+	var comps := {}
+	for i in v2.size():
+		var r := _find(i)
+		if not comps.has(r):
+			comps[r] = []
+		comps[r].append(i)
+	var wheel_defs := {
+		"FL": [1.0, -0.137], "FR": [-1.0, -0.137], "RL": [1.0, 0.0895], "RR": [-1.0, 0.0895],
+	}
+	var owner_of := {}   # vertex -> wheel key
+	for r in comps:
+		var list: Array = comps[r]
+		var cc := Vector3.ZERO
+		for i in list:
+			cc += v2[i]
+		cc /= list.size()
+		for key in wheel_defs:
+			var xs: float = wheel_defs[key][0]
+			var ya: float = wheel_defs[key][1]
+			var zc := 0.0366 if xs > 0.0 else 0.0505
+			if signf(cc.x) == xs and absf(cc.x) > 0.05 and absf(cc.y - ya) < 0.03 and absf(cc.z - zc) < 0.03:
+				for i in list:
+					owner_of[i] = key
+	var out := {"steer_center": c_s, "steer_axis": ax_s, "steer_radius": rad, "wheels": {}}
+	var wheel_mat := _mat_from(J + "Jeep_Wheel_D.png", J + "Jeep_Wheel_N.png")
+	for key in wheel_defs:
+		var lo := Vector3(1e9, 1e9, 1e9)
+		var hi := Vector3(-1e9, -1e9, -1e9)
+		for i in owner_of:
+			if owner_of[i] == key:
+				lo = lo.min(v2[i])
+				hi = hi.max(v2[i])
+		var center_l := (lo + hi) * 0.5
+		var center_s := _s(center_l)
+		var mesh_w := _extract(v2, n2, u2, i2, func(vi): return owner_of.get(vi, "") == key, center_l, wheel_mat)
+		ResourceSaver.save(mesh_w, "res://assets/chars/jeep/wheel_%s.res" % key)
+		out["wheels"][key] = {"center": center_s, "radius": (hi - lo).y * 0.5, "mesh": load("res://assets/chars/jeep/wheel_%s.res" % key)}
+	var rest_mesh := _extract(v2, n2, u2, i2, func(vi): return not owner_of.has(vi), Vector3.ZERO, wheel_mat)
+	ResourceSaver.save(rest_mesh, "res://assets/chars/jeep/wheel_rest.res")
+	out["rest"] = load("res://assets/chars/jeep/wheel_rest.res")
+	node.free()
+	return out
+
+## Builds a mesh from the triangles whose three vertices all satisfy `keep`; vertices are moved
+## so `origin_l` becomes the origin and converted from mesh-local (Z-up) to scene (Y-up) axes.
+func _extract(v: PackedVector3Array, n: PackedVector3Array, u: PackedVector2Array, idx: PackedInt32Array, keep: Callable, origin_l: Vector3, mat: Material) -> ArrayMesh:
+	var remap := {}
+	var nv := PackedVector3Array()
+	var nn := PackedVector3Array()
+	var nu := PackedVector2Array()
+	var ni := PackedInt32Array()
+	for t in range(0, idx.size(), 3):
+		if not (keep.call(idx[t]) and keep.call(idx[t + 1]) and keep.call(idx[t + 2])):
+			continue
+		for k in 3:
+			var o := idx[t + k]
+			if not remap.has(o):
+				remap[o] = nv.size()
+				nv.append(_s(v[o] - origin_l))
+				nn.append(_s(n[o]))
+				nu.append(u[o])
+			ni.append(remap[o])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = nv
+	arr[Mesh.ARRAY_NORMAL] = nn
+	arr[Mesh.ARRAY_TEX_UV] = nu
+	arr[Mesh.ARRAY_INDEX] = ni
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	m.surface_set_material(0, mat)
+	return m
+
 func _car_scene() -> void:
+	var info := _jeep_split()
+	var J := "res://assets/chars/jeep/"
 	var root := Node3D.new()
 	root.name = "Car"
 	root.set_script(load("res://car.gd"))
+	var chassis := Node3D.new()
+	add(root, chassis, root, "Chassis")
+	# body = the real Jeep, turned so it drives toward -Z with the driver on the left, levelled
+	# (the rip leans ~5 degrees) and set on the ground
+	var body := Node3D.new()
+	add(chassis, body, root, "Body")
+	var lean := 0.0903
+	var rot_y := Basis(Vector3.UP, PI)
+	var b := rot_y * Basis.from_scale(Vector3.ONE * JEEP_SCALE) * Basis(Vector3.BACK, lean)
+	body.transform = Transform3D(b, rot_y * (Vector3(0, -0.005, 0) * JEEP_SCALE))
+	var jeep := inst(J + "jeep.fbx")
+	add(body, jeep, root, "Jeep")
+	var rest := MeshInstance3D.new()
+	rest.mesh = info["rest"]
+	add(body, rest, root, "ChassisParts")
+	for key in info["wheels"]:
+		var w := MeshInstance3D.new()
+		w.mesh = info["wheels"][key]["mesh"]
+		add(body, w, root, "Wheel_" + key)
+		w.position = info["wheels"][key]["center"]
+		w.set_meta("radius", info["wheels"][key]["radius"] * JEEP_SCALE)
+	var tf: Transform3D = body.transform
+	root.set("steer_center", info["steer_center"])
+	root.set("steer_axis", info["steer_axis"])
+	root.set("steer_radius", info["steer_radius"])
+	root.set("body_xf", tf)
+	# surface materials for the imported mesh (its own texture paths are broken)
+	root.set("skin_map", {
+		"JeepExterior-01_INST": {"albedo": J + "Jeep_Texture_A_D.png", "normal": J + "Jeep_Texture_A_N.png", "metal": J + "Jeep_Texture_A_M.png"},
+		"JeepInterior-01_INST": {"albedo": J + "Jeep_Texture_B_D.png", "normal": J + "Jeep_Texture_B_N.png", "emit": J + "Jeep_Texture_B_SelfIllum.png"},
+		"JeepRadio-01_INST": {"albedo": J + "JeepRadio-01a_D.png"},
+		"JeepWindow-01_INST": {"glass": true},
+		"JeepLights-01_Mat": {"color": Color(1, 0.95, 0.8), "emit_color": Color(1, 0.9, 0.7), "emit_energy": 1.6},
+		"Needle-01_INST": {"color": Color(0.9, 0.1, 0.05), "emit_color": Color(1, 0.2, 0.1), "emit_energy": 1.2},
+	})
+	# driver's eye point: just behind and above the wheel centre (pre-rotation Jeep space: behind = -Z)
+	var eye_pre: Vector3 = info["steer_center"] + Vector3(0, 0.0128, -0.058)
+	var eye: Vector3 = tf * eye_pre
 	var seat := Node3D.new()
-	add(root, seat, root, "Seat")
-	seat.position = Vector3(-0.38, 1.22, 0.10)
+	add(chassis, seat, root, "Seat")
+	seat.position = eye
 	var cam := Camera3D.new()
 	cam.fov = 75.0
-	cam.near = 0.05
+	cam.near = 0.04
 	cam.far = 120.0
 	add(seat, cam, root, "Camera3D")
-	var dash := Node3D.new()
-	add(root, dash, root, "Dash")
-	box(dash, root, "DashBody", Vector3(1.7, 0.26, 0.55), Vector3(0, 0.80, -0.72), mats["vinyl"])
-	box(dash, root, "Binnacle", Vector3(0.36, 0.14, 0.14), Vector3(-0.38, 0.97, -0.62), mats["vinyl"])
-	var gauge := MeshInstance3D.new()
-	var gq := QuadMesh.new()
-	gq.size = Vector2(0.15, 0.15)
-	gq.material = mats["gauge_glow"]
-	gauge.mesh = gq
-	add(dash, gauge, root, "Gauge")
-	gauge.position = Vector3(-0.38, 0.97, -0.545)
-	var gl := Label3D.new()
-	gl.text = "0      40      80"
-	gl.font_size = 22
-	gl.pixel_size = 0.0016
-	gl.modulate = Color(1.0, 0.8, 0.5)
-	add(dash, gl, root, "GaugeText")
-	gl.position = Vector3(-0.38, 0.915, -0.542)
-	var needle := Node3D.new()
-	add(dash, needle, root, "Needle")
-	needle.position = Vector3(-0.38, 0.97, -0.538)
-	var nm := MeshInstance3D.new()
-	var nbm := BoxMesh.new()
-	nbm.size = Vector3(0.004, 0.06, 0.002)
-	nbm.material = mats["needle_red"]
-	nm.mesh = nbm
-	add(needle, nm, root, "Mesh")
-	nm.position = Vector3(0, 0.03, 0)
-	# steering wheel
-	var wheel := Node3D.new()
-	add(dash, wheel, root, "Wheel")
-	wheel.position = Vector3(-0.38, 0.80, -0.27)
-	wheel.rotation.x = deg_to_rad(52.0)
-	var spin := Node3D.new()
-	add(wheel, spin, root, "Spin")
-	var rim := MeshInstance3D.new()
-	var tm := TorusMesh.new()
-	tm.inner_radius = 0.172
-	tm.outer_radius = 0.205
-	tm.material = mats["vinyl"]
-	rim.mesh = tm
-	add(spin, rim, root, "Rim")
-	var hub := MeshInstance3D.new()
-	var hm := CylinderMesh.new()
-	hm.top_radius = 0.045
-	hm.bottom_radius = 0.05
-	hm.height = 0.05
-	hm.material = mats["vinyl"]
-	hub.mesh = hm
-	add(spin, hub, root, "Hub")
-	for a in [90.0, 210.0, 330.0]:
-		var sp := MeshInstance3D.new()
-		var sb := BoxMesh.new()
-		sb.size = Vector3(0.015, 0.012, 0.19)
-		sb.material = mats["vinyl"]
-		sp.mesh = sb
-		add(spin, sp, root, "Spoke_%d" % int(a))
-		sp.position = Vector3(cos(deg_to_rad(a)) * 0.095, 0, sin(deg_to_rad(a)) * 0.095)
-		sp.rotation.y = -deg_to_rad(a) + PI * 0.5
-	var gl_m := Marker3D.new()
-	add(spin, gl_m, root, "GripL")
-	gl_m.position = Vector3(-0.145, 0.0, -0.125)
-	var gr_m := Marker3D.new()
-	add(spin, gr_m, root, "GripR")
-	gr_m.position = Vector3(0.145, 0.0, -0.125)
-	# hood, pillars, roof, mirrors, door panels
-	box(root, root, "Hood", Vector3(1.75, 0.10, 1.3), Vector3(0, 0.80, -1.62), mats["metal_dark"])
-	box(root, root, "Cowl", Vector3(1.75, 0.22, 0.08), Vector3(0, 0.92, -0.98), mats["vinyl"])
-	for sx in [-0.86, 0.86]:
-		var pil := box(root, root, "APillar_%d" % int(sx * 10), Vector3(0.09, 0.85, 0.12), Vector3(sx, 1.38, -0.98), mats["vinyl"])
-		pil.rotation.z = deg_to_rad(-9.0 * signf(sx))
-		box(root, root, "DoorPanel_%d" % int(sx * 10), Vector3(0.07, 0.55, 1.5), Vector3(sx * 1.04, 0.92, -0.1), mats["vinyl"])
-		box(root, root, "SideMirror_%d" % int(sx * 10), Vector3(0.05, 0.14, 0.2), Vector3(sx * 1.2, 1.12, -0.95), mats["vinyl"])
-	box(root, root, "Roof", Vector3(1.8, 0.07, 1.7), Vector3(0, 1.78, -0.05), mats["vinyl"])
-	box(root, root, "WindshieldTop", Vector3(1.8, 0.1, 0.1), Vector3(0, 1.75, -0.98), mats["vinyl"])
-	box(root, root, "RearMirror", Vector3(0.26, 0.07, 0.03), Vector3(0.0, 1.55, -0.9), mats["mirror"])
 	# headlights + dash glow
 	for sx in [-1.0, 1.0]:
 		var sl := SpotLight3D.new()
 		sl.spot_range = 85.0
-		sl.spot_angle = 32.0
-		sl.spot_angle_attenuation = 0.7
-		sl.light_energy = 7.0
+		sl.spot_angle = 36.0
+		sl.spot_angle_attenuation = 0.5
+		sl.light_energy = 13.0
 		sl.light_color = Color(1.0, 0.94, 0.8)
-		add(root, sl, root, "HeadlightL" if sx < 0 else "HeadlightR")
-		sl.position = Vector3(sx * 0.62, 0.78, -2.35)
-		sl.rotation.x = deg_to_rad(-3.0)
+		add(chassis, sl, root, "HeadlightL" if sx < 0 else "HeadlightR")
+		sl.position = Vector3(sx * 0.62, 0.8, -2.18)
+		sl.rotation.x = deg_to_rad(-6.0)
 	var dl := OmniLight3D.new()
 	dl.light_color = Color(1.0, 0.7, 0.4)
-	dl.light_energy = 0.12
-	dl.omni_range = 1.2
-	add(root, dl, root, "DashLight")
-	dl.position = Vector3(-0.38, 1.1, -0.35)
-	# hands on the wheel
+	dl.light_energy = 0.35
+	dl.omni_range = 2.6
+	add(chassis, dl, root, "DashLight")
+	dl.position = eye + Vector3(0, -0.2, -0.45)
+	# real arms (Miles) driving the wheel
 	var arms := inst("res://scenes/arms.tscn")
-	add(root, arms, root, "Arms")
-	arms.set("shoulder_l", Vector3(-0.62, 1.02, 0.02))
-	arms.set("shoulder_r", Vector3(-0.14, 1.02, 0.02))
+	add(chassis, arms, root, "Arms")
+	arms.set("shoulder_l", eye + Vector3(-0.21, -0.30, 0.10))
+	arms.set("shoulder_r", eye + Vector3(0.21, -0.30, 0.10))
 	save_scene(root, "res://scenes/car.tscn")
 
 func _env(ambient_e: float, fog_d: float, ambient_col: Color) -> Environment:

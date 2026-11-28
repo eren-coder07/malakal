@@ -436,9 +436,233 @@ def menu_theme():
     save("menu_theme", x, 0.7, True)
 
 
+
+
+# ================================================================== scary / ambience additions
+def whisper(seed_shift, sec=2.6, pitch=1.0):
+    n = int(SR * sec)
+    t = np.arange(n) / SR
+    x = np.zeros(n)
+    # syllables: bursts of breathy noise through gliding vowel formants
+    pos = 0.0
+    r = np.random.default_rng(int(seed_shift))
+    while pos < sec - 0.3:
+        L = r.uniform(0.12, 0.34)
+        i = int(pos * SR); m = int(L * SR)
+        if i + m > n:
+            break
+        spec = np.fft.rfft(noise(m))
+        fr = np.fft.rfftfreq(m, 1 / SR)
+        f1 = r.uniform(350, 800) * pitch
+        f2 = r.uniform(1200, 2600) * pitch
+        mask = np.exp(-((fr - f1) / 260) ** 2) + 0.9 * np.exp(-((fr - f2) / 520) ** 2) + 0.3 * np.exp(-((fr - 5200) / 1500) ** 2)
+        seg = np.fft.irfft(spec * mask, m)
+        seg *= np.sin(np.pi * np.arange(m) / m) ** 1.5
+        x[i:i + m] += seg / (np.max(np.abs(seg)) + 1e-9)
+        pos += L + r.uniform(0.02, 0.2)
+    x = reverb(x, 1.0, 0.35)[:n]
+    return x
+
+
+def scary_voices():
+    save("whisper_1", whisper(1), 0.8)
+    save("whisper_2", whisper(2, 3.2, 0.85), 0.8)
+    save("whisper_3", whisper(3, 2.0, 1.25), 0.8)
+
+
+def distant_scream():
+    sec = 3.2
+    n = int(SR * sec)
+    t = np.arange(n) / SR
+    f = 620 + 520 * np.sin(np.pi * t / sec) ** 1.2 - 80 * t
+    f = f * (1 + 0.025 * np.sin(2 * np.pi * 7.5 * t))
+    v = saw(f, n) + 0.5 * noise(n) * 0.3
+    spec = np.fft.rfft(v)
+    fr = np.fft.rfftfreq(n, 1 / SR)
+    spec *= np.exp(-((fr - 900) / 450) ** 2) + 0.7 * np.exp(-((fr - 2300) / 700) ** 2)
+    v = np.fft.irfft(spec, n) * np.minimum(1, t / 0.15) * np.minimum(1, (sec - t) / 0.8)
+    save("distant_scream", reverb(v, 2.2, 0.55), 0.85)
+
+
+def music_box():
+    sec = 14
+    n = SR * sec
+    notes = [76, 74, 71, 74, 76, 74, 71, 69, 71, 74, 72, 69, 68, 69, 71, 64]
+    x = np.zeros(n)
+    step = int(n / len(notes))
+    for i, m in enumerate(notes):
+        f = 440 * 2 ** ((m - 69) / 12) * (1 + 0.004 * ((i % 3) - 1))   # slightly out of tune
+        seg = np.arange(step) / SR
+        tone = sum(a * np.sin(2 * np.pi * f * r * seg) * np.exp(-seg / d) for r, a, d in [(1, 1, 0.5), (2.76, 0.35, 0.22), (5.4, 0.2, 0.12)])
+        tone *= np.minimum(1, seg / 0.002)
+        x[i * step:(i + 1) * step] += tone
+    x = reverb(x, 1.4, 0.4)[:n]
+    save("music_box", x, 0.7, True)
+
+
+def knocks():
+    sec = 2.4
+    n = int(SR * sec)
+    t = np.arange(n) / SR
+    x = np.zeros(n)
+    for st in [0.1, 0.65, 1.25]:
+        i = int(st * SR); m = int(0.25 * SR)
+        tt = np.arange(m) / SR
+        x[i:i + m] += (np.sin(2 * np.pi * 95 * tt) * np.exp(-tt / 0.04) * 1.5 + bandnoise(m, 150, 1500) * np.exp(-tt / 0.02))
+    save("knock", reverb(x, 0.6, 0.25), 0.95)
+
+
+def floor_creak():
+    sec = 1.5
+    n = int(SR * sec)
+    t = np.arange(n) / SR
+    f = 150 + 70 * np.sin(np.pi * t / sec) ** 2 + 30 * np.sin(2 * np.pi * 11 * t)
+    x = saw(f, n) * 0.5 + 0.2 * bandnoise(n, 200, 2000)
+    spec = np.fft.rfft(x)
+    fr = np.fft.rfftfreq(n, 1 / SR)
+    spec *= np.exp(-((fr - 700) / 500) ** 2)
+    x = np.fft.irfft(spec, n) * np.sin(np.pi * t / sec) ** 0.8
+    save("floor_creak", x, 0.8)
+
+
+def chains():
+    sec = 2.2
+    n = int(SR * sec)
+    x = np.zeros(n)
+    r = np.random.default_rng(5)
+    for k in range(40):
+        i = int(r.uniform(0, sec - 0.2) * SR)
+        m = int(0.12 * SR)
+        tt = np.arange(m) / SR
+        f = r.uniform(1800, 4200)
+        x[i:i + m] += (np.sin(2 * np.pi * f * tt) + 0.5 * np.sin(2 * np.pi * f * 2.3 * tt)) * np.exp(-tt / 0.02) * r.uniform(0.2, 1.0)
+    x += 0.2 * bandnoise(n, 1500, 7000) * (np.random.default_rng(6).random(n) > 0.9)
+    save("chains", reverb(x, 0.8, 0.3), 0.8)
+
+
+def metal_scrape():
+    sec = 3.0
+    n = int(SR * sec)
+    t = np.arange(n) / SR
+    x = bandnoise(n, 600, 6000) * (0.6 + 0.4 * np.sin(2 * np.pi * 3 * t))
+    x += 0.4 * np.sin(2 * np.pi * np.cumsum(900 + 500 * np.sin(2 * np.pi * 0.7 * t)) / SR)
+    x *= np.sin(np.pi * t / sec) ** 0.7
+    save("metal_scrape", reverb(x, 1.0, 0.3), 0.75)
+
+
+def crow():
+    for i, base in enumerate([700, 560]):
+        sec = 1.2
+        n = int(SR * sec)
+        t = np.arange(n) / SR
+        x = np.zeros(n)
+        for st, L in [(0.05, 0.28), (0.4, 0.3), (0.8, 0.32)] if i == 0 else [(0.05, 0.4), (0.55, 0.45)]:
+            a = int(st * SR); m = int(L * SR)
+            tt = np.arange(m) / SR
+            f = base * (1 + 0.35 * (1 - tt / L)) * (1 + 0.04 * np.sin(2 * np.pi * 55 * tt))
+            v = saw(f, m) + 0.6 * noise(m) * 0.3
+            spec = np.fft.rfft(v); fr = np.fft.rfftfreq(m, 1 / SR)
+            spec *= np.exp(-((fr - 1100) / 500) ** 2) + 0.6 * np.exp(-((fr - 2400) / 600) ** 2)
+            v = np.fft.irfft(spec, m) * np.sin(np.pi * tt / L) ** 0.6
+            x[a:a + m] += v
+        save("crow_%d" % (i + 1), reverb(x, 1.2, 0.35), 0.7)
+
+
+def howl():
+    sec = 5.0
+    n = int(SR * sec)
+    t = np.arange(n) / SR
+    f = 330 + 260 * np.sin(np.pi * t / sec) ** 1.3 + 10 * np.sin(2 * np.pi * 5 * t)
+    v = sum(np.sin(2 * np.pi * np.cumsum(f * h) / SR) / h for h in (1, 2, 3)) + 0.05 * noise(n)
+    v *= np.minimum(1, t / 0.8) * np.minimum(1, (sec - t) / 1.2)
+    save("wolf_howl", reverb(v, 2.4, 0.6), 0.65)
+
+
+def radio_garble():
+    sec = 3.0
+    n = int(SR * sec)
+    t = np.arange(n) / SR
+    r = np.random.default_rng(11)
+    f0 = 120 * (1 + 0.15 * np.sin(2 * np.pi * 2.3 * t) + 0.1 * np.sin(2 * np.pi * 0.9 * t))
+    v = saw(f0, n)
+    out = np.zeros(n)
+    pos = 0.0
+    while pos < sec - 0.2:
+        L = r.uniform(0.09, 0.28)
+        i = int(pos * SR); m = int(L * SR)
+        if i + m > n:
+            break
+        seg = v[i:i + m]
+        spec = np.fft.rfft(seg); fr = np.fft.rfftfreq(m, 1 / SR)
+        f1 = r.uniform(300, 800); f2 = r.uniform(900, 2400)
+        spec *= np.exp(-((fr - f1) / 160) ** 2) + 0.8 * np.exp(-((fr - f2) / 300) ** 2)
+        out[i:i + m] += np.fft.irfft(spec, m) * np.sin(np.pi * np.arange(m) / m) ** 0.5
+        pos += L + r.uniform(0.0, 0.12)
+    spec = np.fft.rfft(out); fr = np.fft.rfftfreq(n, 1 / SR)
+    spec *= ((fr > 300) & (fr < 3200))
+    out = np.fft.irfft(spec, n)
+    out = np.tanh(2.5 * out / (np.max(np.abs(out)) + 1e-9)) + 0.25 * bandnoise(n, 300, 4500)
+    save("radio_garble", out, 0.7)
+
+
+def breath_raspy():
+    sec = 3.2
+    n = int(SR * sec)
+    t = np.arange(n) / SR
+    cyc = np.sin(2 * np.pi * (1 / 1.6) * t) ** 2
+    x = bandnoise(n, 300, 2600) * cyc * (0.7 + 0.3 * np.sin(2 * np.pi * 23 * t))
+    x += 0.4 * bandnoise(n, 1000, 4000) * np.sin(2 * np.pi * (1 / 1.6) * t + 1.0) ** 4
+    save("breath_raspy", x, 0.8, True)
+
+
+def riser():
+    sec = 4.0
+    n = int(SR * sec)
+    t = np.arange(n) / SR
+    f = 80 + 900 * (t / sec) ** 2.2
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.6 * np.sin(2 * np.pi * np.cumsum(f * 1.5) / SR)
+    x += 0.8 * bandnoise(n, 200, 6000) * (t / sec) ** 2
+    x *= (t / sec) ** 1.5
+    x += 2.0 * np.sin(2 * np.pi * 40 * t) * np.exp(-((t - sec + 0.15) ** 2) / 0.01)
+    save("riser", x, 0.9)
+
+
+def violin_screech():
+    sec = 2.2
+    n = int(SR * sec)
+    t = np.arange(n) / SR
+    x = np.zeros(n)
+    for f in [1244, 1318, 1760, 2349]:
+        x += saw(f * (1 + 0.012 * np.sin(2 * np.pi * 6 * t)) * (1 + 0.1 * t), n) * 0.25
+    spec = np.fft.rfft(x); fr = np.fft.rfftfreq(n, 1 / SR)
+    spec *= np.exp(-((fr - 2200) / 1500) ** 2)
+    x = np.fft.irfft(spec, n) * np.minimum(1, t / 0.05) * np.exp(-t / 1.0)
+    save("violin_screech", reverb(x, 1.2, 0.3), 0.8)
+
+
+def car_extras():
+    sec = 2.0
+    n = int(SR * sec)
+    t = T(sec)
+    x = bandnoise(n, 60, 500) * 0.8 + 0.7 * bandnoise(n, 1500, 9000) * 0.25
+    save("tire_road", x, 0.7, True)
+    sec = 6.0
+    n = int(SR * sec)
+    x = bandnoise(n, 800, 4500) * (0.5 + 0.5 * (np.random.default_rng(3).random(n) > 0.35)) + 0.3 * bandnoise(n, 200, 800)
+    save("rain_roof", x, 0.6, True)
+    n = int(SR * 0.5)
+    tt = np.arange(n) / SR
+    save("car_door", np.sin(2 * np.pi * 70 * tt) * np.exp(-tt / 0.07) * 1.5 + bandnoise(n, 200, 3500) * np.exp(-tt / 0.05) + 0.4 * bandnoise(n, 3000, 8000) * np.exp(-tt / 0.015), 0.95)
+    n = int(SR * 0.35)
+    tt = np.arange(n) / SR
+    save("key_turn", bandnoise(n, 1500, 7000) * np.exp(-((tt - 0.05) ** 2) / 0.0004) + 0.7 * bandnoise(n, 2000, 6000) * np.exp(-((tt - 0.2) ** 2) / 0.0006), 0.8)
+
+
 if __name__ == "__main__":
     ambient_drone(); wind_rain(); radio_static(); lamp_buzz(); heartbeat(); breath()
     car_engine(); car_scrape(); car_stall(); radio_song(); thunder()
     footsteps(); pickup(); paper(); battery(); nv(); flash_click(); hit_and_hurt(); death()
     growls(); chant(); alert_sting(); jumpscare(); enemy_steps()
     doors_and_gate(); ui(); menu_theme()
+    scary_voices(); distant_scream(); music_box(); knocks(); floor_creak(); chains(); metal_scrape()
+    crow(); howl(); radio_garble(); breath_raspy(); riser(); violin_screech(); car_extras()
