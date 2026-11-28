@@ -62,6 +62,9 @@ func _process(delta: float) -> void:
 func say(text: String, secs := 4.0, who := "") -> void:
 	if not Settings.v["subtitles"]:
 		return
+	# keep subtitles between the thumb controls on phones
+	sub_label.offset_left = 400.0 if TouchInput.active else 250.0
+	sub_label.offset_right = -400.0 if TouchInput.active else -290.0
 	sub_label.text = ("[%s]  " % who if who != "" else "") + text
 	sub_label.modulate.a = 1.0
 	sub_t = secs

@@ -90,7 +90,7 @@ func add_shake(a: float) -> void:
 	shake = maxf(shake, a)
 
 func _unhandled_input(e: InputEvent) -> void:
-	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not frozen:
+	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not frozen and not TouchInput.active:
 		var s: float = 0.0022 * float(Settings.v["sens"])
 		yaw -= e.relative.x * s
 		var inv: float = -1.0 if Settings.v["invert_y"] else 1.0
@@ -123,6 +123,10 @@ func _physics_process(delta: float) -> void:
 			want_dir = Vector2(_k(KEY_D) - _k(KEY_A), _k(KEY_S) - _k(KEY_W))
 			want_sprint = Input.is_physical_key_pressed(KEY_SHIFT)
 			want_crouch = Input.is_physical_key_pressed(KEY_CTRL) or Input.is_physical_key_pressed(KEY_C)
+	if TouchInput.active and sim_input == null and not dead and not frozen:
+		want_dir += TouchInput.move
+		want_sprint = want_sprint or TouchInput.sprint
+		want_crouch = want_crouch or TouchInput.crouch
 	crouching = want_crouch
 	want_dir = want_dir.limit_length(1.0)
 	var moving := want_dir.length() > 0.1
@@ -188,6 +192,13 @@ func _audio_state(delta: float) -> void:
 	breath.volume_db = lerpf(breath.volume_db, tb, 5.0 * delta)
 
 func _process(delta: float) -> void:
+	if TouchInput.active and not frozen and not dead:
+		var tl := TouchInput.consume_look()
+		if tl != Vector2.ZERO:
+			var inv2: float = -1.0 if Settings.v["invert_y"] else 1.0
+			yaw -= tl.x * float(Settings.v["sens"])
+			pitch = clampf(pitch - tl.y * float(Settings.v["sens"]) * inv2, -1.45, 1.45)
+			mouse_vel += tl * 90.0
 	cam.fov = lerpf(cam.fov, float(Settings.v["fov"]) + (4.0 if sprinting else 0.0), 6.0 * delta)
 	# camera shake
 	shake = maxf(0.0, shake - delta * 1.8)

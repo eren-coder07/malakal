@@ -61,7 +61,7 @@ func _ready() -> void:
 		[500.0, "ELIAS", "Who is this? Hello? …Great. Now I'm hearing things.", 5.0],
 		[road_len - 190.0, "ELIAS", "That must be the estate wall. Almost there.", 4.0],
 	]
-	Game.say("Gas: W   Brake: S   Steer: A / D   Look around: mouse", 6.0)
+	Game.say("Gas / brake / steer with the on-screen pedals · drag to look around" if TouchInput.active else "Gas: W   Brake: S   Steer: A / D   Look around: mouse", 6.0)
 	for a in OS.get_cmdline_user_args():
 		if a == "--selftest":
 			_selftest.call_deferred()
@@ -85,6 +85,14 @@ func objective_text() -> String:
 			return "OBJECTIVE: drive to the Hollowbrook estate"
 		_:
 			return "OBJECTIVE: enter the house"
+
+func touch_mode() -> String:
+	match mode:
+		Mode.DRIVE:
+			return "drive"
+		Mode.FOOT:
+			return "foot"
+	return "none"
 
 func drive_info() -> Dictionary:
 	return {"speed": car.speed * 3.6, "remaining": maxf(road_len - car_offset(), 0.0), "total": road_len}
@@ -300,6 +308,35 @@ func _selftest() -> void:
 	# --- real car: four wheels, steering wheel bone, hands follow the rim
 	_check(car.wheels.size() == 4, "car has 4 separate wheels")
 	_check(car.bone.has("steer") and car.bone.has("door") and car.bone.has("speed"), "jeep rig bones found (steering wheel, door, speedometer)")
+	# --- touch controls while driving: pedals + steering buttons (real input path, no test bot)
+	car.use_sim = false
+	car.sim_gas = 0.0
+	car.sim_steer = 0.0
+	car.speed = 0.0
+	TouchInput.active = true
+	await _frames(3)
+	_check(TouchInput.visible and TouchInput.mode == "drive", "touch layer shows driving controls")
+	var tev := InputEventScreenTouch.new()
+	tev.index = 0
+	tev.pressed = true
+	tev.position = TouchInput.button_center("gas")
+	get_viewport().push_input(tev)
+	var tev2 := InputEventScreenTouch.new()
+	tev2.index = 1
+	tev2.pressed = true
+	tev2.position = TouchInput.button_center("left")
+	get_viewport().push_input(tev2)
+	_check(TouchInput.gas == 1.0 and TouchInput.steer == 1.0, "gas pedal + steer-left buttons register")
+	for i in 40:
+		await get_tree().physics_frame
+	_check(car.speed > 1.5 and car.steer > 0.3, "touch pedal drives the car (%.1f m/s, steer %.2f)" % [car.speed, car.steer])
+	tev.pressed = false
+	get_viewport().push_input(tev)
+	tev2.pressed = false
+	get_viewport().push_input(tev2)
+	_check(TouchInput.gas == 0.0 and TouchInput.steer == 0.0, "pedals released")
+	TouchInput.active = false
+	car.speed = 0.0
 	car.use_sim = true
 	car.sim_gas = 0.0
 	car.sim_steer = 0.0

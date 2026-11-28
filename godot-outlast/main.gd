@@ -65,7 +65,10 @@ func _ready() -> void:
 		live = true
 		Sfx.play("door_slam", -1.0)
 		player.add_shake(0.9)
-		hud.say("HOW TO PLAY\nFind the 3 founder pages, unlock the east gate and escape.\nN night vision (uses battery)  ·  F flashlight  ·  E interact  ·  SHIFT run  ·  CTRL crouch", 8.0)
+		if TouchInput.active:
+			hud.say("HOW TO PLAY\nFind the 3 founder pages, unlock the east gate and escape.\nLeft thumb: move  ·  right side: look  ·  USE interact  ·  RUN / SNEAK  ·  camera icon: night vision (uses battery)  ·  sun icon: flashlight", 9.0)
+		else:
+			hud.say("HOW TO PLAY\nFind the 3 founder pages, unlock the east gate and escape.\nN night vision (uses battery)  ·  F flashlight  ·  E interact  ·  SHIFT run  ·  CTRL crouch", 8.0)
 		Game.say("The door locked behind me. Okay. Get the story. Get out.", 5.0, "ELIAS")
 		while not nav_done:
 			await get_tree().process_frame
@@ -116,6 +119,11 @@ func objective_text() -> String:
 		return "OBJECTIVE: reach the EAST GATE"
 	return "OBJECTIVE: find the documents  %d/%d" % [docs_found, docs_total]
 
+func touch_mode() -> String:
+	if game_state == "dead":
+		return "end"
+	return "foot" if game_state == "play" else "none"
+
 func chase_intensity() -> float:
 	var best := 0.0
 	for e in enemies:
@@ -158,7 +166,7 @@ func on_player_dead() -> void:
 	game_state = "dead"
 	pause.active = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	hud.show_end("YOU DIED", "R  try again        M  main menu", Color(0.85, 0.1, 0.1))
+	hud.show_end("YOU DIED", "tap RETRY or MENU" if TouchInput.active else "R  try again        M  main menu", Color(0.85, 0.1, 0.1))
 
 func _win() -> void:
 	game_state = "won"
@@ -420,6 +428,89 @@ func _shots(dir: String) -> void:
 	_view(_cell(19, 13), -90, 0)
 	await _shot(dir, "08_gate_open")
 
+func _tp(idx: int, pos: Vector2, pressed: bool) -> void:
+	var ev := InputEventScreenTouch.new()
+	ev.index = idx
+	ev.position = pos
+	ev.pressed = pressed
+	get_viewport().push_input(ev)
+
+func _td(idx: int, pos: Vector2, rel: Vector2) -> void:
+	var ev := InputEventScreenDrag.new()
+	ev.index = idx
+	ev.position = pos
+	ev.relative = rel
+	get_viewport().push_input(ev)
+
+func _touch_test() -> void:
+	TouchInput.active = true
+	await _frames(3)
+	_check(TouchInput.visible and TouchInput.mode == "foot", "touch layer shows foot controls")
+	# virtual stick: drag up = walk forward
+	_view(_cell(2, 7), -90, 0)
+	var x0: float = player.global_position.x
+	_tp(0, Vector2(200, 560), true)
+	_td(0, Vector2(200, 450), Vector2(0, -110))
+	_check(TouchInput.move.y < -0.8, "stick up -> move forward (%.2f)" % TouchInput.move.y)
+	for i in 70:
+		await get_tree().physics_frame
+	_check(player.global_position.x > x0 + 2.0, "player walks with the virtual stick (%.1f -> %.1f)" % [x0, player.global_position.x])
+	_tp(0, Vector2(200, 450), false)
+	_check(TouchInput.move == Vector2.ZERO, "stick released -> stop")
+	# look drag on the right half
+	var yaw0: float = player.yaw
+	var pit0: float = player.pitch
+	_tp(1, Vector2(900, 300), true)
+	_td(1, Vector2(780, 270), Vector2(-120, -30))
+	await _frames(3)
+	_tp(1, Vector2(780, 270), false)
+	_check(absf(player.yaw - yaw0) > 0.2 and absf(player.pitch - pit0) > 0.05, "right-side drag looks around (yaw %+.2f, pitch %+.2f)" % [player.yaw - yaw0, player.pitch - pit0])
+	# buttons inject the keyboard actions
+	var nv0: bool = player.nv_on
+	_tp(2, TouchInput.button_center("nv"), true)
+	_tp(2, TouchInput.button_center("nv"), false)
+	await get_tree().create_timer(0.3).timeout
+	_check(player.nv_on != nv0, "night-vision button toggles night vision")
+	_tp(2, TouchInput.button_center("nv"), true)
+	_tp(2, TouchInput.button_center("nv"), false)
+	await get_tree().create_timer(0.3).timeout
+	var fl0: bool = player.flash_on
+	_tp(3, TouchInput.button_center("flash"), true)
+	_tp(3, TouchInput.button_center("flash"), false)
+	await get_tree().create_timer(0.3).timeout
+	_check(player.flash_on != fl0, "flashlight button toggles the flashlight")
+	player.flash_on = true
+	_tp(4, TouchInput.button_center("crouch"), true)
+	_tp(4, TouchInput.button_center("crouch"), false)
+	await get_tree().create_timer(0.2).timeout
+	_check(player.crouching, "sneak button crouches")
+	_tp(4, TouchInput.button_center("crouch"), true)
+	_tp(4, TouchInput.button_center("crouch"), false)
+	await get_tree().create_timer(0.2).timeout
+	_check(not player.crouching, "sneak button toggles back")
+	_tp(5, TouchInput.button_center("run"), true)
+	_check(TouchInput.sprint, "run button held -> sprint")
+	_tp(5, TouchInput.button_center("run"), false)
+	_check(not TouchInput.sprint, "run button released")
+	# USE button picks things up
+	for it in items:
+		if it.kind == "battery":
+			player.battery = 10.0
+			_view(it.global_position + Vector3(0.4, 0, 0), 0, 0)
+			await get_tree().process_frame
+			_tp(6, TouchInput.button_center("use"), true)
+			_tp(6, TouchInput.button_center("use"), false)
+			await get_tree().create_timer(0.3).timeout
+			_check(player.battery >= 59.0, "USE button picks up batteries (%.0f%%)" % player.battery)
+			break
+	game_state = "dead"
+	await _frames(3)
+	_check(TouchInput.mode == "end" and TouchInput.button_center("retry").x > 0, "game-over shows RETRY / MENU buttons")
+	game_state = "play"
+	await _frames(3)
+	TouchInput.active = false
+	player.battery = 100.0
+
 var _fails := 0
 func _check(cond: bool, msg: String) -> void:
 	print(("PASS  " if cond else "FAIL  ") + msg)
@@ -437,6 +528,7 @@ func _selftest() -> void:
 	var epath := NavigationServer3D.map_get_path(map, start_pos, exit_center() + Vector3(-2, 0, 0), true)
 	_check(epath.size() > 1, "navmesh path start -> exit")
 	_check(docs_total == 3, "level contains 3 documents")
+	await _touch_test()
 	_view(_cell(2, 7), -90, 0)
 	player.sim_input = Vector2(0, -1)
 	var x0: float = player.global_position.x
@@ -459,7 +551,7 @@ func _selftest() -> void:
 	_check(exit_open, "exit opens after all documents")
 	player.battery = 10.0
 	for it in items:
-		if it.kind == "battery":
+		if it.kind == "battery" and not it.taken:
 			_view(it.global_position + Vector3(0.4, 0, 0), 0, 0)
 			await get_tree().process_frame
 			interact()

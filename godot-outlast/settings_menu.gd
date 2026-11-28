@@ -172,6 +172,9 @@ func _tab_controls() -> void:
 	_slider(p, "Mouse sensitivity", "sens", 0.2, 3.0, 0.05)
 	_check(p, "Invert Y axis", "invert_y")
 	_check(p, "Head bob / view-model sway", "head_bob")
+	_option(p, "Touch controls", "touch", ["Auto (phones)", "Always on", "Off"], [0, 1, 2])
+	_slider(p, "Touch look sensitivity", "touch_sens", 0.3, 3.0, 0.05)
+	_slider(p, "Touch button opacity", "touch_opacity", 0.2, 1.0, 0.05)
 	var l := Label.new()
 	l.text = "\nWASD  move        SHIFT  run        CTRL / C  crouch\nN  night vision (uses battery)        F  flashlight\nE  interact        ESC  pause        Driving: W/S gas & brake, A/D steer"
 	l.add_theme_color_override("font_color", Color(0.65, 0.65, 0.6))

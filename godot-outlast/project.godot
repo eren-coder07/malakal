@@ -3,6 +3,7 @@ config_version=5
 [application]
 
 config/name="Hollowbrook"
+config/icon="res://icon.png"
 run/main_scene="res://scenes/menu.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 
@@ -11,6 +12,7 @@ config/features=PackedStringArray("4.3", "GL Compatibility")
 Settings="*res://settings.gd"
 Sfx="*res://sfx.gd"
 Game="*res://game.gd"
+TouchInput="*res://touch_input.gd"
 
 [display]
 
@@ -18,10 +20,16 @@ window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/handheld/orientation=4
 
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 limits/opengl/max_lights_per_object=16
+textures/vram_compression/import_etc2_astc=true
 environment/defaults/default_clear_color=Color(0, 0, 0, 1)
+
+[input_devices]
+
+pointing/emulate_mouse_from_touch=true

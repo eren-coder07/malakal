@@ -10,6 +10,7 @@ const DEFAULTS := {
 	"fullscreen": false, "vsync": true, "fps_cap": 0,
 	"quality": 2, "msaa": 1, "shadows": true, "view_distance": 90.0, "rain_density": 1.0,
 	"fov": 75.0, "sens": 1.0, "invert_y": false, "head_bob": true, "subtitles": true,
+	"touch": 0, "touch_sens": 1.0, "touch_opacity": 0.6,
 	"vol_master": 0.9, "vol_music": 0.7, "vol_sfx": 0.9, "vol_amb": 0.8,
 }
 # quality presets: msaa (0 off, 1 2x, 2 4x), shadows, view distance, rain
@@ -28,7 +29,15 @@ var post_mat: ShaderMaterial
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	var first_run := not FileAccess.file_exists(PATH)
 	load_settings()
+	if first_run and OS.has_feature("mobile"):
+		# phones: start on the lightest preset, no film grain, 60 fps cap
+		v["quality"] = 0
+		for k in PRESETS[0]:
+			v[k] = PRESETS[0][k]
+		v["grain"] = 0.0
+		v["fps_cap"] = 60
 	_setup_buses()
 	_setup_post()
 	apply()
@@ -129,6 +138,9 @@ func apply() -> void:
 		post_mat.set_shader_parameter("contrast", v["contrast"])
 		post_mat.set_shader_parameter("saturation", v["saturation"])
 		post_mat.set_shader_parameter("grain", v["grain"])
+	if post_rect:
+		var neutral: bool = is_equal_approx(v["gamma"], 1.0) and is_equal_approx(v["brightness"], 1.0) and is_equal_approx(v["contrast"], 1.0) and is_equal_approx(v["saturation"], 1.0) and v["grain"] <= 0.001
+		post_rect.visible = not neutral      # skip the full-screen pass when nothing is changed
 	_set_bus("Master", v["vol_master"])
 	_set_bus("Music", v["vol_music"])
 	_set_bus("SFX", v["vol_sfx"])
@@ -136,7 +148,7 @@ func apply() -> void:
 	var win := get_window()
 	if win:
 		var want := Window.MODE_FULLSCREEN if v["fullscreen"] else Window.MODE_WINDOWED
-		if win.mode != want and DisplayServer.get_name() != "headless":
+		if win.mode != want and DisplayServer.get_name() != "headless" and not OS.has_feature("mobile"):
 			win.mode = want
 		pass
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if v["vsync"] else DisplayServer.VSYNC_DISABLED)

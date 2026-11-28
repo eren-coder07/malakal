@@ -18,6 +18,16 @@ Driving: W gas · S brake · A/D steer · mouse looks around the cabin.
 ## HUD
 Camcorder viewfinder (REC + timecode), segmented battery gauge, found-pages tracker, objective card, contextual vitals bar and stamina ring, key-cap interaction prompt, document panels, speedometer + distance bar while driving, danger indicator. Uses the Outlast Trials UI art.
 
+## Mobile / Android
+- Touch controls (auto on phones, or Settings → Controls → Touch controls, or `--touch` on desktop): virtual stick, drag-to-look,
+  USE / RUN / SNEAK / flashlight / night-vision / pause buttons; steering, gas and brake buttons while driving; RETRY / MENU on game over.
+  `touch_input.gd` injects the same key events as the keyboard and feeds analog values to `player.gd` / `car.gd`.
+- First run on a phone starts on the Low quality preset (no shadows, no film grain, 60 fps cap).
+- Build an APK: install Godot 4.3 + its Android export templates, Android SDK (build-tools 34.0.0, platform 34), a JDK, point
+  Editor Settings → Export → Android at them (and at a keystore), then run `tools/build_android.sh /path/to/godot out.apk`.
+  It builds from a temp copy with texture caps (512 px, Jeep/hands 1024 px) and unused assets excluded (~120 MB, arm64-v8a, Android 5.0+).
+- The APK embeds the Red Barrels rips (personal use only) – do not publish it.
+
 ## Settings (main menu and pause menu, saved to `user://settings.cfg`)
 Gamma, brightness, contrast, saturation, film grain · fullscreen, V-Sync, FPS cap · quality presets (Low/Med/High/Ultra),
 MSAA, shadows, view distance, rain density, FOV · master/music/SFX/ambience volume, subtitles ·
@@ -35,6 +45,7 @@ mouse sensitivity, invert Y, head-bob/view-model sway.
 ## Tests
 - `godot --path . res://main.tscn -- --selftest` – asylum: navmesh, collisions, pickups, enemies (guard/monster/priest), blackout, win
 - `godot --path . res://scenes/outdoor.tscn -- --selftest` – drive: acceleration, staying on road, story beats, stall, exit car, door, walls
+- touch tests run inside both self-tests (virtual stick, look drag, every button, pedals, steering)
 - `godot --path . -- --tour=<dir>` – walks menu → settings → story → drive → estate → asylum and saves screenshots
 
 ## Asset sources

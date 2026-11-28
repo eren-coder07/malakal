@@ -143,7 +143,7 @@ func _k(c: Key) -> float:
 	return 1.0 if Input.is_physical_key_pressed(c) else 0.0
 
 func _unhandled_input(e: InputEvent) -> void:
-	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and cam.current:
+	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and cam.current and not TouchInput.active:
 		var s: float = 0.0022 * float(Settings.v["sens"])
 		look_yaw = clampf(look_yaw - e.relative.x * s, -1.5, 1.5)
 		var inv: float = -1.0 if Settings.v["invert_y"] else 1.0
@@ -167,16 +167,20 @@ func open_door(on := true) -> void:
 
 func _physics_process(dt: float) -> void:
 	var steer_in := 0.0
+	if TouchInput.active and cam.current:
+		var tl := TouchInput.consume_look()
+		look_yaw = clampf(look_yaw - tl.x * float(Settings.v["sens"]), -1.5, 1.5)
+		look_pitch = clampf(look_pitch - tl.y * float(Settings.v["sens"]), -0.8, 0.5)
 	if controls and engine_on:
-		var gas := sim_gas if use_sim else _k(KEY_W)
-		var brake := 0.0 if use_sim else _k(KEY_S) + _k(KEY_SPACE)
+		var gas := sim_gas if use_sim else maxf(_k(KEY_W), TouchInput.gas if TouchInput.active else 0.0)
+		var brake := 0.0 if use_sim else maxf(_k(KEY_S) + _k(KEY_SPACE), TouchInput.brake if TouchInput.active else 0.0)
 		if gas > 0.0:
 			speed += 5.2 * dt
 		if brake > 0.0:
 			speed -= 15.0 * dt
 		if gas == 0.0 and brake == 0.0:
 			speed -= 1.6 * dt
-		steer_in = sim_steer if use_sim else _k(KEY_A) - _k(KEY_D)
+		steer_in = sim_steer if use_sim else clampf(_k(KEY_A) - _k(KEY_D) + (TouchInput.steer if TouchInput.active else 0.0), -1.0, 1.0)
 	else:
 		speed -= 4.0 * dt
 	speed = clampf(speed, 0.0, max_speed)

@@ -141,11 +141,13 @@ class Prompt extends Control:
 			var close := text.find("]")
 			key = text.substr(1, close - 1)
 			label = text.substr(close + 2)
-		var kw := 38.0
+		if TouchInput.active:
+			key = "USE"
+		var kw := 38.0 if key.length() == 1 else 70.0
 		var tw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
 		var total := kw + 16 + tw
 		var x := (size.x - total) * 0.5
-		var key_r := Rect2(x, 0, kw, kw)
+		var key_r := Rect2(x, 0, kw, 38.0)
 		draw_rect(Rect2(key_r.position + Vector2(0, 3), key_r.size), Color(0, 0, 0, 0.6))
 		draw_rect(key_r, Color(0.92, 0.92, 0.9))
 		draw_rect(key_r, Color(0.2, 0.2, 0.2), false, 2.0)
@@ -479,6 +481,12 @@ func _process(delta: float) -> void:
 			note.visible = false
 	# drive widgets
 	if mode == "drive" and main.has_method("drive_info"):
+		# on phones the pedals own the bottom-right, so the speedometer moves to the top-right
+		var top := TouchInput.active
+		speed_label.position = Vector2(1010, 70 if top else 594)
+		(speed_label.get_parent().get_child(speed_label.get_index() + 1) as Control).position = Vector2(1168, 112 if top else 636)
+		dist_label.position = Vector2(1010, 42 if top else 566)
+		dist_bar.position = Vector2(1010, 150 if top else 676)
 		var d: Dictionary = main.drive_info()
 		speed_label.text = "%d" % int(d["speed"])
 		dist_label.text = "ESTATE  %d m" % int(d["remaining"])
