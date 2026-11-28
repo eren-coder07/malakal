@@ -1,14 +1,14 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="PackedScene" path="res://assets/models/barrel_03/barrel_03.gltf" id="1_kqrwt"]
+[ext_resource type="PackedScene" path="res://assets/models/barrel_03/barrel_03.gltf" id="1_ptl6i"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_o3ud3"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_ssq8r"]
 size = Vector3(0.633943, 0.930474, 0.6386)
 
 [node name="Barrel" type="StaticBody3D"]
 
-[node name="Model" type="Node3D" parent="." instance=ExtResource("1_kqrwt")]
+[node name="Model" type="Node3D" parent="." instance=ExtResource("1_ptl6i")]
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.98023e-08, 0.465237, 2.98023e-07)
-shape = SubResource("BoxShape3D_o3ud3")
+shape = SubResource("BoxShape3D_ssq8r")

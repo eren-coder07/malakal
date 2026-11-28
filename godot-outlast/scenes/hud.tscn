@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://hud.gd" id="1_m1l0e"]
+[ext_resource type="Script" path="res://hud.gd" id="1_fpxdb"]
 
 [node name="HUD" type="CanvasLayer"]
-script = ExtResource("1_m1l0e")
+script = ExtResource("1_fpxdb")

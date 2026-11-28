@@ -192,6 +192,8 @@ func _audio_state(delta: float) -> void:
 	breath.volume_db = lerpf(breath.volume_db, tb, 5.0 * delta)
 
 func _process(delta: float) -> void:
+	rotation.y = yaw          # look is applied at render rate so it stays smooth when physics lags
+	head.rotation.x = pitch
 	if TouchInput.active and not frozen and not dead:
 		var tl := TouchInput.consume_look()
 		if tl != Vector2.ZERO:

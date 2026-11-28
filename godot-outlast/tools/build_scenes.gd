@@ -581,6 +581,22 @@ func _exit(lv: Node, nav: Node, p: Vector3) -> void:
 	sg.position = p + Vector3(-1.55, 2.5, 0)
 	sg.rotation.y = -PI * 0.5
 
+## 3D content lives in a SubViewport so its resolution can be lowered on weak phones
+## (Compatibility renderer has no built-in 3D resolution scale). HUD stays full-res outside it.
+func _world_view(root: Node) -> SubViewport:
+	var cont := SubViewportContainer.new()
+	add(root, cont, root, "View")
+	cont.stretch = true
+	cont.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cont.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var vp := SubViewport.new()
+	add(cont, vp, root, "World")
+	vp.audio_listener_enable_3d = true
+	vp.gui_disable_input = true
+	vp.handle_input_locally = false
+	vp.add_to_group("world3d", true)
+	return vp
+
 func _main_scene() -> void:
 	var root := Node3D.new()
 	root.name = "Main"
@@ -597,10 +613,11 @@ func _main_scene() -> void:
 	env.fog_density = 0.035
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	we.environment = env
-	add(root, we, root, "WorldEnvironment")
-	add(root, inst("res://scenes/level.tscn"), root, "Level")
+	var world := _world_view(root)
+	add(world, we, root, "WorldEnvironment")
+	add(world, inst("res://scenes/level.tscn"), root, "Level")
 	var pl := inst("res://scenes/player.tscn")
-	add(root, pl, root, "Player")
+	add(world, pl, root, "Player")
 	pl.position = cell_pos(1, 1) + Vector3(0, 0.05, 0)
 	pl.rotation.y = PI
 	add(root, inst_node("res://scenes/hud.tscn"), root, "HUD")

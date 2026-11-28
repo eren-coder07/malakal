@@ -1,46 +1,46 @@
 [gd_scene load_steps=6 format=3]
 
-[ext_resource type="Script" path="res://item.gd" id="1_vhkyi"]
+[ext_resource type="Script" path="res://item.gd" id="1_qsphw"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fuwlj"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_d34d6"]
 albedo_color = Color(0.1, 0.9, 0.2, 1)
 emission_enabled = true
 emission = Color(0.1, 0.9, 0.2, 1)
 emission_energy_multiplier = 1.2
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_ad56p"]
-material = SubResource("StandardMaterial3D_fuwlj")
+[sub_resource type="CylinderMesh" id="CylinderMesh_8phls"]
+material = SubResource("StandardMaterial3D_d34d6")
 top_radius = 0.035
 bottom_radius = 0.035
 height = 0.18
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_o78sy"]
-material = SubResource("StandardMaterial3D_fuwlj")
+[sub_resource type="CylinderMesh" id="CylinderMesh_s01el"]
+material = SubResource("StandardMaterial3D_d34d6")
 top_radius = 0.035
 bottom_radius = 0.035
 height = 0.18
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_dapva"]
-material = SubResource("StandardMaterial3D_fuwlj")
+[sub_resource type="CylinderMesh" id="CylinderMesh_jv374"]
+material = SubResource("StandardMaterial3D_d34d6")
 top_radius = 0.035
 bottom_radius = 0.035
 height = 0.18
 
 [node name="Battery" type="Node3D"]
-script = ExtResource("1_vhkyi")
+script = ExtResource("1_qsphw")
 kind = "battery"
 
 [node name="Cell1" type="MeshInstance3D" parent="."]
 transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, -0.09, 0.1, 0)
-mesh = SubResource("CylinderMesh_ad56p")
+mesh = SubResource("CylinderMesh_8phls")
 
 [node name="Cell2" type="MeshInstance3D" parent="."]
 transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, 0, 0.1, 0)
-mesh = SubResource("CylinderMesh_o78sy")
+mesh = SubResource("CylinderMesh_s01el")
 
 [node name="Cell3" type="MeshInstance3D" parent="."]
 transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, 0.09, 0.1, 0)
-mesh = SubResource("CylinderMesh_dapva")
+mesh = SubResource("CylinderMesh_jv374")
 
 [node name="Glow" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)

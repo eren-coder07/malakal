@@ -70,15 +70,16 @@ func _ready() -> void:
 	if skel:
 		_cache_bones()
 	voice = _player3d(growl_sound, 12.0, 1.5)
-	if step_sound != "":
+	if step_sound != "" and not Settings.lite:
 		steps = _player3d(step_sound, 10.0, 0.0)
 	if voice_loop != "":
 		loop_voice = _player3d(voice_loop, 14.0, 1.2)
 		(loop_voice.stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
 		(loop_voice.stream as AudioStreamWAV).loop_end = (loop_voice.stream as AudioStreamWAV).data.size() / 2
-	breath = _player3d("breath_raspy", 4.0, 1.5, true)
-	breath.volume_db = -80.0
-	breath.pitch_scale = 0.62 if kind == "monster" else (0.8 if kind == "rick" else randf_range(0.9, 1.1))
+	if not Settings.lite:
+		breath = _player3d("breath_raspy", 4.0, 1.5, true)
+		breath.volume_db = -80.0
+		breath.pitch_scale = 0.62 if kind == "monster" else (0.8 if kind == "rick" else randf_range(0.9, 1.1))
 
 func _player3d(snd: String, unit: float, y: float, looped := false) -> AudioStreamPlayer3D:
 	var p := AudioStreamPlayer3D.new()

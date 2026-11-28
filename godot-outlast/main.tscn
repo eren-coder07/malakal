@@ -1,14 +1,14 @@
 [gd_scene load_steps=9 format=3]
 
-[ext_resource type="Script" path="res://main.gd" id="1_kn3pn"]
-[ext_resource type="PackedScene" path="res://scenes/level.tscn" id="2_7wvwb"]
-[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="3_i3215"]
-[ext_resource type="Script" path="res://player.gd" id="4_i1mvy"]
-[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="5_ll6mf"]
-[ext_resource type="Script" path="res://hud.gd" id="6_dm5j8"]
-[ext_resource type="Script" path="res://pause_menu.gd" id="7_kshre"]
+[ext_resource type="Script" path="res://main.gd" id="1_y60jc"]
+[ext_resource type="PackedScene" path="res://scenes/level.tscn" id="2_0o1na"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="3_3gn5g"]
+[ext_resource type="Script" path="res://player.gd" id="4_v0ctw"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="5_rlsfg"]
+[ext_resource type="Script" path="res://hud.gd" id="6_d6fkk"]
+[ext_resource type="Script" path="res://pause_menu.gd" id="7_mjbwi"]
 
-[sub_resource type="Environment" id="Environment_u84ua"]
+[sub_resource type="Environment" id="Environment_hb4qo"]
 background_mode = 1
 ambient_light_source = 2
 ambient_light_color = Color(0.45, 0.5, 0.6, 1)
@@ -19,19 +19,31 @@ fog_light_color = Color(0.025, 0.03, 0.03, 1)
 fog_density = 0.035
 
 [node name="Main" type="Node3D"]
-script = ExtResource("1_kn3pn")
+script = ExtResource("1_y60jc")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment_u84ua")
+[node name="View" type="SubViewportContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+stretch = true
 
-[node name="Level" type="Node3D" parent="." instance=ExtResource("2_7wvwb")]
+[node name="World" type="SubViewport" parent="View" groups=["world3d"]]
+handle_input_locally = false
+audio_listener_enable_3d = true
+gui_disable_input = true
 
-[node name="Player" type="CharacterBody3D" parent="." instance=ExtResource("3_i3215")]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="View/World"]
+environment = SubResource("Environment_hb4qo")
+
+[node name="Level" type="Node3D" parent="View/World" instance=ExtResource("2_0o1na")]
+
+[node name="Player" type="CharacterBody3D" parent="View/World" instance=ExtResource("3_3gn5g")]
 transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 6, 0.05, 6)
-script = ExtResource("4_i1mvy")
+script = ExtResource("4_v0ctw")
 
-[node name="HUD" type="CanvasLayer" parent="." instance=ExtResource("5_ll6mf")]
-script = ExtResource("6_dm5j8")
+[node name="HUD" type="CanvasLayer" parent="." instance=ExtResource("5_rlsfg")]
+script = ExtResource("6_d6fkk")
 
 [node name="PauseMenu" type="CanvasLayer" parent="."]
-script = ExtResource("7_kshre")
+script = ExtResource("7_mjbwi")

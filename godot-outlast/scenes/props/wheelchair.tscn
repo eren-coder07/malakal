@@ -1,14 +1,14 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="PackedScene" path="res://assets/models/wheelchair_01/wheelchair_01.gltf" id="1_yqaoy"]
+[ext_resource type="PackedScene" path="res://assets/models/wheelchair_01/wheelchair_01.gltf" id="1_rrl48"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_pe0p3"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_chibt"]
 size = Vector3(0.824091, 1.1035, 1.09087)
 
 [node name="Wheelchair" type="StaticBody3D"]
 
-[node name="Model" type="Node3D" parent="." instance=ExtResource("1_yqaoy")]
+[node name="Model" type="Node3D" parent="." instance=ExtResource("1_rrl48")]
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.00164586, 0.557529, 0.0597637)
-shape = SubResource("BoxShape3D_pe0p3")
+shape = SubResource("BoxShape3D_chibt")

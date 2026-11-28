@@ -15,6 +15,7 @@ var sub_layer: CanvasLayer
 var sub_label: Label
 var sub_t := 0.0
 var busy := false
+var fps_label: Label
 var font: SystemFont
 
 func _ready() -> void:
@@ -39,6 +40,16 @@ func _ready() -> void:
 	sub_label.offset_bottom = -90
 	sub_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sub_layer.add_child(sub_label)
+	var fps_layer := CanvasLayer.new()
+	fps_layer.layer = 130
+	add_child(fps_layer)
+	fps_label = Label.new()
+	fps_label.position = Vector2(8, 4)
+	fps_label.add_theme_font_size_override("font_size", 20)
+	fps_label.add_theme_color_override("font_color", Color(1, 1, 0.3))
+	fps_label.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	fps_label.add_theme_constant_override("outline_size", 5)
+	fps_layer.add_child(fps_label)
 	fade_layer = CanvasLayer.new()
 	fade_layer.layer = 120
 	add_child(fade_layer)
@@ -52,6 +63,9 @@ func _ready() -> void:
 			_tour.call_deferred(a.substr(7))
 
 func _process(delta: float) -> void:
+	fps_label.visible = Settings.v["show_fps"]
+	if fps_label.visible:
+		fps_label.text = "%d FPS" % Engine.get_frames_per_second()
 	if sub_t > 0.0:
 		sub_t -= delta
 		sub_label.modulate.a = clampf(sub_t * 2.0, 0.0, 1.0)

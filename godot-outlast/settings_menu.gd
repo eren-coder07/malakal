@@ -137,6 +137,7 @@ func _tab_display() -> void:
 	_slider(p, "Film grain", "grain", 0.0, 1.0, 0.05)
 	_check(p, "Fullscreen", "fullscreen")
 	_check(p, "V-Sync", "vsync")
+	_check(p, "Show FPS counter", "show_fps")
 	_option(p, "FPS limit", "fps_cap", ["Unlimited", "30", "60", "120", "144"], [0, 30, 60, 120, 144])
 
 func _tab_graphics() -> void:
@@ -153,6 +154,7 @@ func _tab_graphics() -> void:
 		_refresh())
 	hb.add_child(o)
 	rows["quality"] = [o, null]
+	_option(p, "3D resolution", "render_scale", ["50%", "60%", "75%", "100%"], [0.5, 0.6, 0.75, 1.0])
 	_option(p, "Anti-aliasing (MSAA)", "msaa", ["Off", "2x", "4x"], [0, 1, 2])
 	_check(p, "Dynamic shadows", "shadows")
 	_slider(p, "View distance", "view_distance", 30.0, 160.0, 5.0, " m")

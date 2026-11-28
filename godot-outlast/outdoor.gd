@@ -4,16 +4,16 @@ extends Node3D
 
 enum Mode { DRIVE, EXITING, FOOT, ENTERING }
 
-@onready var road: Path3D = $Road
-@onready var car = $Car
-@onready var player = $Player
+@onready var road: Path3D = $View/World/Road
+@onready var car = $View/World/Car
+@onready var player = $View/World/Player
 @onready var hud = $HUD
 @onready var pause = $PauseMenu
-@onready var env: Environment = $WorldEnvironment.environment
-@onready var moon: DirectionalLight3D = $Moon
-@onready var rain: CPUParticles3D = $Rain
-@onready var door_spot: Node3D = $Estate/House/DoorSpot
-@onready var priest_window: Node3D = $Estate/House/PriestWindow
+@onready var env: Environment = $View/World/WorldEnvironment.environment
+@onready var moon: DirectionalLight3D = $View/World/Moon
+@onready var rain: CPUParticles3D = $View/World/Rain
+@onready var door_spot: Node3D = $View/World/Estate/House/DoorSpot
+@onready var priest_window: Node3D = $View/World/Estate/House/PriestWindow
 
 var mode: int = Mode.DRIVE
 var road_len := 1.0
@@ -46,6 +46,12 @@ func _ready() -> void:
 	car.stopped_dead.connect(_on_car_dead)
 	rain.add_to_group("rain")
 	moon.add_to_group("moon")
+	if Settings.lite:
+		for grp in [get_node("View/World/Roadside"), get_node("View/World/Estate/Trees")]:
+			var kids: Array = grp.get_children()
+			for i in kids.size():
+				if i % 2 == 1 and kids[i].name.begins_with("Tree"):
+					kids[i].queue_free()
 	Settings.apply_to_tree()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Sfx.loop("wind_rain", -10.0, "Ambience")
@@ -116,7 +122,7 @@ func road_info(p: Vector3) -> Dictionary:
 func _process(delta: float) -> void:
 	t += delta
 	_lightning(delta)
-	var active_cam := get_viewport().get_camera_3d()
+	var active_cam: Camera3D = car.cam if mode == Mode.DRIVE else player.cam
 	if active_cam:
 		rain.global_position = active_cam.global_position + Vector3(0, 13, 0)
 	match mode:
@@ -182,6 +188,11 @@ func _on_car_dead() -> void:
 			Sfx.play3d("whisper_3", car.global_position + car.global_transform.basis.x * -0.5 + car.global_transform.basis.z * 1.1 + Vector3(0, 1.2, 0), 1.0, 1.0, 3.0)
 
 func _unhandled_input(e: InputEvent) -> void:
+	# the car / player live inside the 3D SubViewport, which does not receive window input by itself
+	if mode == Mode.DRIVE:
+		car._unhandled_input(e)
+	elif mode == Mode.FOOT:
+		player._unhandled_input(e)
 	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_E:
 		if mode == Mode.DRIVE and car.speed < 0.3 and not car.engine_on:
 			_exit_car()

@@ -1,14 +1,14 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="PackedScene" path="res://assets/models/industrial_storage_cart/industrial_storage_cart.gltf" id="1_ealjr"]
+[ext_resource type="PackedScene" path="res://assets/models/industrial_storage_cart/industrial_storage_cart.gltf" id="1_urpdg"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_7amwo"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_oqqmh"]
 size = Vector3(1.60335, 1.37738, 1.10275)
 
 [node name="StorageCart" type="StaticBody3D"]
 
-[node name="Model" type="Node3D" parent="." instance=ExtResource("1_ealjr")]
+[node name="Model" type="Node3D" parent="." instance=ExtResource("1_urpdg")]
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.96046e-08, 0.691013, 5.96046e-08)
-shape = SubResource("BoxShape3D_7amwo")
+shape = SubResource("BoxShape3D_oqqmh")

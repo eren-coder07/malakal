@@ -36,7 +36,9 @@ func play(nm: String, vol_db := 0.0, pitch := 1.0, bus := "SFX") -> AudioStreamP
 
 func play3d(nm: String, pos: Vector3, vol_db := 0.0, pitch := 1.0, unit := 8.0, bus := "SFX") -> AudioStreamPlayer3D:
 	var s := stream(nm)
-	var root := get_tree().current_scene
+	var root: Node = get_tree().get_first_node_in_group("world3d")
+	if root == null:
+		root = get_tree().current_scene
 	if s == null or root == null:
 		return null
 	var p := AudioStreamPlayer3D.new()

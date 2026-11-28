@@ -1,14 +1,14 @@
 [gd_scene load_steps=4 format=3]
 
-[ext_resource type="Script" path="res://enemy.gd" id="1_jlxub"]
-[ext_resource type="ArrayMesh" path="res://assets/chars/rick/rick_apose.res" id="2_5l2rt"]
+[ext_resource type="Script" path="res://enemy.gd" id="1_i53vv"]
+[ext_resource type="ArrayMesh" path="res://assets/chars/rick/rick_apose.res" id="2_h0gga"]
 
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_qg2fl"]
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_q34m5"]
 radius = 0.4
 height = 1.8
 
 [node name="DrRick" type="CharacterBody3D" groups=["enemies"]]
-script = ExtResource("1_jlxub")
+script = ExtResource("1_i53vv")
 kind = "rick"
 patrol_speed = 1.5
 chase_speed = 4.5
@@ -23,10 +23,10 @@ skin_map = {}
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
-shape = SubResource("CapsuleShape3D_qg2fl")
+shape = SubResource("CapsuleShape3D_q34m5")
 
 [node name="Body" type="Node3D" parent="."]
 
 [node name="Model" type="MeshInstance3D" parent="Body"]
 transform = Transform3D(-0.01, 0, -8.74228e-10, 0, 0.01, 0, 8.74228e-10, 0, -0.01, 0, 0, 0)
-mesh = ExtResource("2_5l2rt")
+mesh = ExtResource("2_h0gga")

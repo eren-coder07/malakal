@@ -8,16 +8,16 @@ const NOTES: Array[String] = [
 	"FOUNDER'S PAGE\nWhat we built here was never a hospital. It was a door.\nIf you are reading this, the door is already open. Run.",
 ]
 
-@onready var level: Node3D = $Level
-@onready var nav: NavigationRegion3D = $Level/Nav
-@onready var player = $Player
+@onready var level: Node3D = $View/World/Level
+@onready var nav: NavigationRegion3D = $View/World/Level/Nav
+@onready var player = $View/World/Player
 @onready var hud = $HUD
 @onready var pause = $PauseMenu
-@onready var env: Environment = $WorldEnvironment.environment
-@onready var exit_door: StaticBody3D = $Level/Nav/ExitDoor
-@onready var exit_light: OmniLight3D = $Level/ExitLight
-@onready var exit_sign: Label3D = $Level/ExitSign
-@onready var start_pos: Vector3 = $Level/PlayerStart.global_position
+@onready var env: Environment = $View/World/WorldEnvironment.environment
+@onready var exit_door: StaticBody3D = $View/World/Level/Nav/ExitDoor
+@onready var exit_light: OmniLight3D = $View/World/Level/ExitLight
+@onready var exit_sign: Label3D = $View/World/Level/ExitSign
+@onready var start_pos: Vector3 = $View/World/Level/PlayerStart.global_position
 
 var items: Array = []
 var enemies: Array = []
@@ -41,7 +41,7 @@ func _ready() -> void:
 	hud.main = self
 	items = get_tree().get_nodes_in_group("items")
 	enemies = get_tree().get_nodes_in_group("enemies")
-	for m in $Level/FloorMarkers.get_children():
+	for m in $View/World/Level/FloorMarkers.get_children():
 		floor_cells.append((m as Node3D).global_position)
 	for it in items:
 		if it.kind == "doc":
@@ -51,12 +51,14 @@ func _ready() -> void:
 	player.global_position = start_pos + Vector3(0, 0.05, 0)
 	player.yaw = PI
 	hud.set_mode("foot")
+	if "--lite" in OS.get_cmdline_user_args():
+		Settings.set_quality(0)
 	Settings.apply_to_tree()
 	_bake_nav()
 	var args := OS.get_cmdline_user_args()
 	var is_harness := false
 	for a in args:
-		if a.begins_with("--tour") or a.begins_with("--shots") or a == "--selftest":
+		if a.begins_with("--tour") or a.begins_with("--shots") or a.begins_with("--bench") or a == "--selftest":
 			is_harness = true
 	if not is_harness:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -78,7 +80,16 @@ func _ready() -> void:
 	else:
 		_run_harness(args)
 
+const NAV_PATH := "res://scenes/level_nav.res"
+
 func _bake_nav() -> void:
+	var rebake := "--bakenav" in OS.get_cmdline_user_args()
+	if not rebake and ResourceLoader.exists(NAV_PATH):
+		nav.navigation_mesh = load(NAV_PATH)       # pre-baked: no multi-second bake on slow phones
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		nav_done = true
+		return
 	var nm := NavigationMesh.new()
 	nm.agent_radius = 0.5
 	nm.agent_height = 1.8
@@ -88,6 +99,11 @@ func _bake_nav() -> void:
 	nm.geometry_source_geometry_mode = NavigationMesh.SOURCE_GEOMETRY_ROOT_NODE_CHILDREN
 	nav.navigation_mesh = nm
 	nav.bake_navigation_mesh(false)
+	if rebake:
+		ResourceSaver.save(nm, NAV_PATH)
+		print("NAVMESH SAVED ", NAV_PATH)
+		get_tree().quit()
+		return
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	nav_done = true
@@ -153,12 +169,12 @@ func on_player_hit(_e) -> void:
 
 func blackout(secs: float) -> void:
 	blackout_t = secs
-	for l in $Level/Lamps.get_children():
+	for l in $View/World/Level/Lamps.get_children():
 		l.set_power(false)
 	Sfx.play("thunder", -4.0)
 	Game.say("The power's gone. Night vision — N. Don't burn the battery.", 5.0, "ELIAS")
 	get_tree().create_timer(secs).timeout.connect(func():
-		for l in $Level/Lamps.get_children():
+		for l in $View/World/Level/Lamps.get_children():
 			l.set_power(true)
 		Game.say("…the lights came back. Something wanted me to see.", 4.0, "ELIAS"))
 
@@ -255,6 +271,9 @@ func _story_event(n: int) -> void:
 				open_exit()
 
 func _unhandled_input(e: InputEvent) -> void:
+	# the player lives inside the 3D SubViewport, which does not receive window input by itself
+	if is_instance_valid(player):
+		player._unhandled_input(e)
 	if e is InputEventKey and e.pressed and not e.echo:
 		match e.physical_keycode:
 			KEY_E:
@@ -293,7 +312,7 @@ func _process(delta: float) -> void:
 		env.fog_light_color = Color(0.0, 0.12, 0.03)
 	else:
 		env.ambient_light_color = Color(0.45, 0.5, 0.6)
-		env.ambient_light_energy = 0.16
+		env.ambient_light_energy = 0.16 * (1.9 if Settings.lite else 1.0)   # fewer lights on Low -> lift the ambient
 		env.fog_light_color = Color(0.025, 0.03, 0.03)
 	if game_state == "play":
 		var it = nearest_item()
@@ -342,10 +361,41 @@ func _run_harness(args: PackedStringArray) -> void:
 		if a == "--selftest":
 			await _selftest()
 			return
+		if a.begins_with("--bench="):
+			await _bench(int(a.substr(8)))
+			return
 		if a.begins_with("--shots="):
 			await _shots(a.substr(8))
 			get_tree().quit()
 			return
+
+func _bench(q: int) -> void:
+	Settings.set_quality(q)
+	_hold_enemies()
+	_view(_cell(2, 7), -90, 0)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--hide="):
+			for nm in a.substr(7).split(","):
+				var nd := level.find_child(nm, true, false)
+				if nd == null:
+					nd = player.find_child(nm, true, false)
+				if nd:
+					nd.visible = false
+				elif nm == "lights":
+					for l in level.find_children("*", "Light3D", true, false):
+						l.visible = false
+				elif nm == "flash":
+					player.flash_on = false
+	await _frames(40)
+	var t0 := Time.get_ticks_usec()
+	for i in 90:
+		await get_tree().process_frame
+	var dt := (Time.get_ticks_usec() - t0) / 1e6
+	print("BENCH quality=%d  %.1f fps  (%.0f ms/frame)  draw_calls=%d  primitives=%d  objects=%d" % [q, 90.0 / dt, dt / 90.0 * 1000.0,
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME)])
+	get_tree().quit()
 
 func _hold_enemies() -> void:
 	for e in enemies:
@@ -528,6 +578,25 @@ func _selftest() -> void:
 	var epath := NavigationServer3D.map_get_path(map, start_pos, exit_center() + Vector3(-2, 0, 0), true)
 	_check(epath.size() > 1, "navmesh path start -> exit")
 	_check(docs_total == 3, "level contains 3 documents")
+	# --- performance options: lower 3D resolution + lite mode
+	var sub: SubViewport = $View/World
+	var cont: SubViewportContainer = $View
+	var vis := get_viewport().get_visible_rect().size
+	Settings.set_value("render_scale", 0.5)
+	await _frames(2)
+	_check(sub.size == Vector2i(vis * 0.5) and absf(cont.scale.x - 2.0) < 0.01, "3D resolution 50%% (%s -> %s)" % [str(Vector2i(vis)), str(sub.size)])
+	Settings.set_quality(0)
+	await _frames(2)
+	_check(Settings.lite and absf(cont.scale.x - 1.0 / 0.6) < 0.01, "Low preset = lite mode at 60%% resolution")
+	var lite_env: Environment = $View/World/WorldEnvironment.environment
+	_check(lite_env.tonemap_mode == Environment.TONE_MAPPER_LINEAR, "lite mode uses the cheap linear tonemap")
+	var glow_on := false
+	for g in level.find_children("Glow", "OmniLight3D", true, false):
+		glow_on = glow_on or (g as Light3D).visible
+	_check(not glow_on, "lite mode turns item glow lights off")
+	Settings.set_quality(2)
+	await _frames(2)
+	_check(not Settings.lite and sub.size == Vector2i(vis) or cont.stretch, "High preset back at full resolution")
 	await _touch_test()
 	_view(_cell(2, 7), -90, 0)
 	player.sim_input = Vector2(0, -1)
@@ -623,20 +692,21 @@ func _selftest() -> void:
 	pri.active = false
 	pri.position = Vector3(-50, 0, -50)
 	# --- scary audio: random 3D scares spawn positional players; enemies breathe
+	var world3d: Node = $View/World
 	var n3d_before := 0
-	for ch in get_children():
+	for ch in world3d.get_children():
 		if ch is AudioStreamPlayer3D:
 			n3d_before += 1
 	for i in 6:
 		_random_scare()
 	var n3d_after := 0
-	for ch in get_children():
+	for ch in world3d.get_children():
 		if ch is AudioStreamPlayer3D:
 			n3d_after += 1
 	_check(n3d_after >= n3d_before + 6, "random scare sounds spawn as 3D audio (%d new)" % (n3d_after - n3d_before))
 	_check(mon.breath != null and mon.breath.stream != null and pri.breath != null, "enemies have raspy-breath audio")
 	_check(mon.breath.playing, "monster breathing plays after waking")
-	var lamps_node: Node = $Level/Lamps
+	var lamps_node: Node = $View/World/Level/Lamps
 	blackout(0.5)
 	await get_tree().process_frame
 	var all_off := true

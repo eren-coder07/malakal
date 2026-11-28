@@ -670,16 +670,27 @@ func _outdoor_scene() -> void:
 	var root := Node3D.new()
 	root.name = "Outdoor"
 	root.set_script(load("res://outdoor.gd"))
+	var cont := SubViewportContainer.new()
+	add(root, cont, root, "View")
+	cont.stretch = true
+	cont.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cont.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var world := SubViewport.new()
+	add(cont, world, root, "World")
+	world.audio_listener_enable_3d = true
+	world.gui_disable_input = true
+	world.handle_input_locally = false
+	world.add_to_group("world3d", true)
 	var we := WorldEnvironment.new()
 	we.environment = _env(0.8, 0.014, Color(0.2, 0.25, 0.4))
-	add(root, we, root, "WorldEnvironment")
+	add(world, we, root, "WorldEnvironment")
 	var moon := DirectionalLight3D.new()
 	moon.light_color = Color(0.55, 0.65, 1.0)
 	moon.light_energy = 0.45
 	moon.rotation_degrees = Vector3(-48, 28, 0)
-	add(root, moon, root, "Moon")
+	add(world, moon, root, "Moon")
 	# terrain: 80 m tiles around the whole route + collider (kept 5 cm under the estate ground)
-	var ter := add(root, Node3D.new(), root, "Terrain")
+	var ter := add(world, Node3D.new(), root, "Terrain")
 	var tile := PlaneMesh.new()
 	tile.size = Vector2(80, 80)
 	tile.material = mats["ground"]
@@ -708,7 +719,7 @@ func _outdoor_scene() -> void:
 		curve.add_point(ROAD_PTS[i], -h, h)
 	curve.bake_interval = 4.0
 	road.curve = curve
-	add(root, road, root, "Road")
+	add(world, road, root, "Road")
 	var pts := curve.get_baked_points()
 	var segs := add(road, Node3D.new(), root, "Segments")
 	var rm := MeshInstance3D.new()
@@ -749,7 +760,7 @@ func _outdoor_scene() -> void:
 			cl.position = Vector3(0, 0.07, 0)
 			cl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# roadside: trees, lamps, barriers, signs
-	var side := add(root, Node3D.new(), root, "Roadside")
+	var side := add(world, Node3D.new(), root, "Roadside")
 	var n := 0
 	for i in range(2, pts.size() - 3, 3):
 		var a := pts[i]
@@ -798,25 +809,25 @@ func _outdoor_scene() -> void:
 		limit_range(bar, 140.0)
 	# the estate
 	var est := inst("res://scenes/world/estate.tscn")
-	add(root, est, root, "Estate")
+	add(world, est, root, "Estate")
 	est.position = ESTATE_POS
 	# car
 	var car := inst("res://scenes/car.tscn")
-	add(root, car, root, "Car")
+	add(world, car, root, "Car")
 	car.position = Vector3(1.9, 0.06, 0)
 	# player (disabled until you get out)
 	var pl := inst("res://scenes/player.tscn")
-	add(root, pl, root, "Player")
+	add(world, pl, root, "Player")
 	pl.position = Vector3(-4, 0.05, -4)
 	add(root, (load("res://scenes/hud.tscn") as PackedScene).instantiate(), root, "HUD")
 	var pm := CanvasLayer.new()
 	pm.set_script(load("res://pause_menu.gd"))
 	add(root, pm, root, "PauseMenu")
 	var rain := _rain_node(18.0)
-	add(root, rain, root, "Rain")
+	add(world, rain, root, "Rain")
 	rain.position = Vector3(0, 13, 0)
 	# invisible walls keeping the on-foot area to the final road stretch + estate
-	var bounds := add(root, Node3D.new(), root, "Bounds")
+	var bounds := add(world, Node3D.new(), root, "Bounds")
 	for w in [
 		["N", Vector3(40, 3, -748), Vector3(130, 6, 2)],
 		["S", Vector3(40, 3, -500), Vector3(130, 6, 2)],

@@ -22,7 +22,13 @@ Camcorder viewfinder (REC + timecode), segmented battery gauge, found-pages trac
 - Touch controls (auto on phones, or Settings → Controls → Touch controls, or `--touch` on desktop): virtual stick, drag-to-look,
   USE / RUN / SNEAK / flashlight / night-vision / pause buttons; steering, gas and brake buttons while driving; RETRY / MENU on game over.
   `touch_input.gd` injects the same key events as the keyboard and feeds analog values to `player.gd` / `car.gd`.
-- First run on a phone starts on the Low quality preset (no shadows, no film grain, 60 fps cap).
+- First run on a phone starts on the Low preset: 60% 3D resolution (the 3D world renders into a SubViewport that is scaled up while
+  the HUD stays sharp), no shadows, linear tonemap, no item-glow lights, lamps only light near the player, props/lamps beyond 16 m and
+  trees beyond 40 m are not drawn, fewer positional-audio nodes, thinner rain, 60 fps cap. Settings → Graphics → *3D resolution* and
+  *Show FPS counter* (Display) help tuning.
+- The APK build (`tools/build_android.sh`) additionally: caps textures (512 px), uses single-texture materials (no normal/roughness
+  maps, no triplanar), decimates heavy props and enemy meshes (`tools/mesh_decimate.gd`, ~240k -> ~20k visible triangles), and ships a
+  pre-baked navmesh (`scenes/level_nav.res`; regenerate after changing the level with `godot --path . res://main.tscn -- --bakenav`).
 - Build an APK: install Godot 4.3 + its Android export templates, Android SDK (build-tools 34.0.0, platform 34), a JDK, point
   Editor Settings → Export → Android at them (and at a keystore), then run `tools/build_android.sh /path/to/godot out.apk`.
   It builds from a temp copy with texture caps (512 px, Jeep/hands 1024 px) and unused assets excluded (~120 MB, arm64-v8a, Android 5.0+).
