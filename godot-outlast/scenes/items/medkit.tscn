@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://item.gd" id="1_rfu46"]
+[ext_resource type="PackedScene" path="res://assets/models/medical_box/medical_box.gltf" id="2_kfrxi"]
+
+[node name="Medkit" type="Node3D"]
+script = ExtResource("1_rfu46")
+kind = "medkit"
+
+[node name="Model" type="Node3D" parent="." instance=ExtResource("2_kfrxi")]
+
+[node name="Glow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+light_color = Color(1, 0.4, 0.4, 1)
+light_energy = 0.6
+omni_range = 3.0

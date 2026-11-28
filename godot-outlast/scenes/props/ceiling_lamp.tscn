@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://lamp.gd" id="1_moart"]
+[ext_resource type="PackedScene" path="res://assets/models/caged_hanging_light/caged_hanging_light.gltf" id="2_mm14v"]
+
+[node name="CeilingLamp" type="Node3D"]
+script = ExtResource("1_moart")
+flicker = false
+base_energy = 1.6
+
+[node name="Model" type="Node3D" parent="." instance=ExtResource("2_mm14v")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -5.96046e-08, 0)
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9, 0)
+light_color = Color(1, 0.92, 0.75, 1)
+light_energy = 1.6
+omni_range = 11.0
+omni_attenuation = 1.3

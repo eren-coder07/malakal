@@ -1,0 +1,33 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://main.gd" id="1_x3bjx"]
+[ext_resource type="PackedScene" path="res://scenes/level.tscn" id="2_drmlc"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="3_qjr0g"]
+[ext_resource type="Script" path="res://player.gd" id="4_2rgup"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="5_8ycok"]
+[ext_resource type="Script" path="res://hud.gd" id="6_n4pd2"]
+
+[sub_resource type="Environment" id="Environment_78oe3"]
+background_mode = 1
+ambient_light_source = 2
+ambient_light_color = Color(0.45, 0.5, 0.6, 1)
+ambient_light_energy = 0.16
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.025, 0.03, 0.03, 1)
+fog_density = 0.035
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_x3bjx")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_78oe3")
+
+[node name="Level" type="Node3D" parent="." instance=ExtResource("2_drmlc")]
+
+[node name="Player" type="CharacterBody3D" parent="." instance=ExtResource("3_qjr0g")]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 6, 0.05, 6)
+script = ExtResource("4_2rgup")
+
+[node name="HUD" type="CanvasLayer" parent="." instance=ExtResource("5_8ycok")]
+script = ExtResource("6_n4pd2")
