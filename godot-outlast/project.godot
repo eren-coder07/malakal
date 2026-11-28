@@ -2,14 +2,22 @@ config_version=5
 
 [application]
 
-config/name="Asylum Trials"
-run/main_scene="res://main.tscn"
+config/name="Hollowbrook"
+run/main_scene="res://scenes/menu.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
+
+[autoload]
+
+Settings="*res://settings.gd"
+Sfx="*res://sfx.gd"
+Game="*res://game.gd"
 
 [display]
 
 window/size/viewport_width=1280
 window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
 
 [rendering]
 

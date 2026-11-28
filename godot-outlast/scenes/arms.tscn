@@ -1,0 +1,202 @@
+[gd_scene load_steps=24 format=3]
+
+[ext_resource type="Script" path="res://arms.gd" id="1_47k7i"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vbdgb"]
+albedo_color = Color(0.26, 0.29, 0.22, 1)
+roughness = 0.9
+emission_enabled = true
+emission = Color(0.26, 0.29, 0.22, 1)
+emission_energy_multiplier = 0.22
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_10wod"]
+material = SubResource("StandardMaterial3D_vbdgb")
+radius = 0.052
+height = 0.3
+
+[sub_resource type="SphereMesh" id="SphereMesh_ukvvi"]
+material = SubResource("StandardMaterial3D_vbdgb")
+radius = 0.054
+height = 0.108
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pksu0"]
+albedo_color = Color(0.8, 0.6, 0.48, 1)
+roughness = 0.62
+emission_enabled = true
+emission = Color(0.8, 0.6, 0.48, 1)
+emission_energy_multiplier = 0.3
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_53j2b"]
+material = SubResource("StandardMaterial3D_pksu0")
+radius = 0.04
+height = 0.27
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_52kn3"]
+material = SubResource("StandardMaterial3D_vbdgb")
+top_radius = 0.056
+bottom_radius = 0.056
+height = 0.06
+
+[sub_resource type="BoxMesh" id="BoxMesh_neub3"]
+material = SubResource("StandardMaterial3D_pksu0")
+size = Vector3(0.085, 0.09, 0.032)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_4vq13"]
+material = SubResource("StandardMaterial3D_pksu0")
+radius = 0.0095
+height = 0.069
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_65nq6"]
+material = SubResource("StandardMaterial3D_pksu0")
+radius = 0.0095
+height = 0.073
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_mk1y5"]
+material = SubResource("StandardMaterial3D_pksu0")
+radius = 0.0095
+height = 0.073
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_d1i6l"]
+material = SubResource("StandardMaterial3D_pksu0")
+radius = 0.0095
+height = 0.069
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_fsk4u"]
+material = SubResource("StandardMaterial3D_pksu0")
+radius = 0.011
+height = 0.06
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_ytcxy"]
+material = SubResource("StandardMaterial3D_vbdgb")
+radius = 0.052
+height = 0.3
+
+[sub_resource type="SphereMesh" id="SphereMesh_stq1c"]
+material = SubResource("StandardMaterial3D_vbdgb")
+radius = 0.054
+height = 0.108
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_8o71s"]
+material = SubResource("StandardMaterial3D_pksu0")
+radius = 0.04
+height = 0.27
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_s5c6p"]
+material = SubResource("StandardMaterial3D_vbdgb")
+top_radius = 0.056
+bottom_radius = 0.056
+height = 0.06
+
+[sub_resource type="BoxMesh" id="BoxMesh_1lvj8"]
+material = SubResource("StandardMaterial3D_pksu0")
+size = Vector3(0.085, 0.09, 0.032)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_r702u"]
+material = SubResource("StandardMaterial3D_pksu0")
+radius = 0.0095
+height = 0.069
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_0njo2"]
+material = SubResource("StandardMaterial3D_pksu0")
+radius = 0.0095
+height = 0.073
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_1tltp"]
+material = SubResource("StandardMaterial3D_pksu0")
+radius = 0.0095
+height = 0.073
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_u2fsj"]
+material = SubResource("StandardMaterial3D_pksu0")
+radius = 0.0095
+height = 0.069
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_x3gj2"]
+material = SubResource("StandardMaterial3D_pksu0")
+radius = 0.011
+height = 0.06
+
+[node name="Arms" type="Node3D"]
+script = ExtResource("1_47k7i")
+shoulder_l = Vector3(-0.19, -0.27, 0.12)
+shoulder_r = Vector3(0.19, -0.27, 0.12)
+upper_len = 0.3
+fore_len = 0.27
+
+[node name="Upper_L" type="MeshInstance3D" parent="."]
+mesh = SubResource("CapsuleMesh_10wod")
+
+[node name="Elbow_L" type="MeshInstance3D" parent="."]
+mesh = SubResource("SphereMesh_ukvvi")
+
+[node name="Fore_L" type="MeshInstance3D" parent="."]
+mesh = SubResource("CapsuleMesh_53j2b")
+
+[node name="Cuff" type="MeshInstance3D" parent="Fore_L"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.095, 0)
+mesh = SubResource("CylinderMesh_52kn3")
+
+[node name="Hand_L" type="Node3D" parent="."]
+
+[node name="Palm" type="MeshInstance3D" parent="Hand_L"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+mesh = SubResource("BoxMesh_neub3")
+
+[node name="Finger1" type="MeshInstance3D" parent="Hand_L"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0315, 0.118, 0.006)
+mesh = SubResource("CapsuleMesh_4vq13")
+
+[node name="Finger2" type="MeshInstance3D" parent="Hand_L"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0105, 0.118, 0.006)
+mesh = SubResource("CapsuleMesh_65nq6")
+
+[node name="Finger3" type="MeshInstance3D" parent="Hand_L"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0105, 0.118, 0.006)
+mesh = SubResource("CapsuleMesh_mk1y5")
+
+[node name="Finger4" type="MeshInstance3D" parent="Hand_L"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0315, 0.118, 0.006)
+mesh = SubResource("CapsuleMesh_d1i6l")
+
+[node name="Thumb" type="MeshInstance3D" parent="Hand_L"]
+transform = Transform3D(0.788011, -0.615662, 0, 0.615662, 0.788011, 0, 0, 0, 1, 0.052, 0.045, 0.012)
+mesh = SubResource("CapsuleMesh_fsk4u")
+
+[node name="Upper_R" type="MeshInstance3D" parent="."]
+mesh = SubResource("CapsuleMesh_ytcxy")
+
+[node name="Elbow_R" type="MeshInstance3D" parent="."]
+mesh = SubResource("SphereMesh_stq1c")
+
+[node name="Fore_R" type="MeshInstance3D" parent="."]
+mesh = SubResource("CapsuleMesh_8o71s")
+
+[node name="Cuff" type="MeshInstance3D" parent="Fore_R"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.095, 0)
+mesh = SubResource("CylinderMesh_s5c6p")
+
+[node name="Hand_R" type="Node3D" parent="."]
+
+[node name="Palm" type="MeshInstance3D" parent="Hand_R"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+mesh = SubResource("BoxMesh_1lvj8")
+
+[node name="Finger1" type="MeshInstance3D" parent="Hand_R"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0315, 0.118, 0.006)
+mesh = SubResource("CapsuleMesh_r702u")
+
+[node name="Finger2" type="MeshInstance3D" parent="Hand_R"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0105, 0.118, 0.006)
+mesh = SubResource("CapsuleMesh_0njo2")
+
+[node name="Finger3" type="MeshInstance3D" parent="Hand_R"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0105, 0.118, 0.006)
+mesh = SubResource("CapsuleMesh_1tltp")
+
+[node name="Finger4" type="MeshInstance3D" parent="Hand_R"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0315, 0.118, 0.006)
+mesh = SubResource("CapsuleMesh_u2fsj")
+
+[node name="Thumb" type="MeshInstance3D" parent="Hand_R"]
+transform = Transform3D(0.788011, 0.615662, 0, -0.615662, 0.788011, 0, 0, 0, 1, -0.052, 0.045, 0.012)
+mesh = SubResource("CapsuleMesh_x3gj2")

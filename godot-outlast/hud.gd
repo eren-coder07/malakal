@@ -21,6 +21,8 @@ var overlay_sub: Label
 var warn_icon: TextureRect
 var cam_icon: TextureRect
 var font: SystemFont
+var surv: Array = []
+var mode := "foot"
 
 class ColorProgress extends Control:
 	var value := 1.0
@@ -84,6 +86,7 @@ func _ready() -> void:
 	rec_label = _label(22, Color(1, 0.25, 0.25))
 	rec_label.position = Vector2(48, 36)
 	root.add_child(rec_label)
+	surv.append(rec_label)
 	obj_label = _label(18)
 	obj_label.position = Vector2(48, 72)
 	root.add_child(obj_label)
@@ -93,35 +96,42 @@ func _ready() -> void:
 	cam_icon.size = Vector2(40, 40)
 	cam_icon.position = Vector2(1180, 30)
 	root.add_child(cam_icon)
+	surv.append(cam_icon)
 
 	# bottom-left bars
 	var y := 650
 	batt_label = _label(16)
 	batt_label.position = Vector2(48, y - 24)
 	root.add_child(batt_label)
+	surv.append(batt_label)
 	batt_bar = ColorProgress.new()
 	batt_bar.position = Vector2(48, y)
 	batt_bar.size = Vector2(220, 14)
 	batt_bar.col = Color(0.4, 1.0, 0.45)
 	root.add_child(batt_bar)
+	surv.append(batt_bar)
 	var hl := _label(16)
 	hl.text = "HEALTH"
 	hl.position = Vector2(300, y - 24)
 	root.add_child(hl)
+	surv.append(hl)
 	health_bar = ColorProgress.new()
 	health_bar.position = Vector2(300, y)
 	health_bar.size = Vector2(220, 14)
 	health_bar.col = Color(0.9, 0.2, 0.2)
 	root.add_child(health_bar)
+	surv.append(health_bar)
 	var sl := _label(16)
 	sl.text = "STAMINA"
 	sl.position = Vector2(552, y - 24)
 	root.add_child(sl)
+	surv.append(sl)
 	stam_bar = ColorProgress.new()
 	stam_bar.position = Vector2(552, y)
 	stam_bar.size = Vector2(220, 14)
 	stam_bar.col = Color(0.9, 0.85, 0.4)
 	root.add_child(stam_bar)
+	surv.append(stam_bar)
 
 	warn_icon = _tex("res://assets/ui/warning_sign.webp", false)
 	warn_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -166,6 +176,11 @@ func _ready() -> void:
 	overlay_sub.offset_bottom = -200
 	overlay.add_child(overlay_sub)
 
+func set_mode(m: String) -> void:
+	mode = m
+	for n in surv:
+		(n as Control).visible = (m == "foot")
+
 func say(text: String, secs := 4.0) -> void:
 	msg_label.text = text
 	msg_t = secs
@@ -194,13 +209,13 @@ func _process(delta: float) -> void:
 	stam_bar.value = p.stamina / 100.0
 	stam_bar.col = Color(0.9, 0.85, 0.4) if not p.exhausted else Color(0.6, 0.3, 0.3)
 	stam_bar.queue_redraw()
-	nv_tint.visible = p.nv_on
-	nv_frame.visible = p.nv_on
+	nv_tint.visible = p.nv_on and mode == "foot"
+	nv_frame.visible = p.nv_on and mode == "foot"
 	vignette.modulate.a = 0.55 if p.nv_on else 0.8
 	var hurt_a := clampf(1.0 - p.health / 100.0, 0.0, 1.0)
 	var flash_a := clampf(1.0 - p.since_hurt * 0.8, 0.0, 1.0) * 0.8
 	blood.modulate.a = clampf(hurt_a * 1.1 + flash_a, 0.0, 1.0)
-	warn_icon.visible = main.chasers() > 0 and not p.dead
+	warn_icon.visible = main.chasers() > 0 and not p.dead and mode == "foot"
 	if warn_icon.visible:
 		warn_icon.modulate.a = 0.6 + 0.4 * sin(t * 8.0)
 	obj_label.text = main.objective_text()

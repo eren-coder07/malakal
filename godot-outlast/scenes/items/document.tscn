@@ -1,13 +1,13 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="Script" path="res://item.gd" id="1_nul2s"]
-[ext_resource type="PackedScene" path="res://assets/models/binder_notebook/binder_notebook.gltf" id="2_q7wxd"]
+[ext_resource type="Script" path="res://item.gd" id="1_j8xke"]
+[ext_resource type="PackedScene" path="res://assets/models/binder_notebook/binder_notebook.gltf" id="2_0wrul"]
 
 [node name="Document" type="Node3D"]
-script = ExtResource("1_nul2s")
+script = ExtResource("1_j8xke")
 kind = "doc"
 
-[node name="Binder" type="Node3D" parent="." instance=ExtResource("2_q7wxd")]
+[node name="Binder" type="Node3D" parent="." instance=ExtResource("2_0wrul")]
 transform = Transform3D(2.2, 0, 0, 0, 2.06732, 0.752444, 0, -0.752444, 2.06732, 0, 0.95, 0)
 
 [node name="Glow" type="OmniLight3D" parent="."]

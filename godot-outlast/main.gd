@@ -3,15 +3,16 @@ extends Node3D
 ## are real nodes placed in scenes/level.tscn (regenerate with tools/build_scenes.gd).
 
 const NOTES: Array[String] = [
-	"PATIENT LOG 14\nThe sedatives stopped working on Tuesday. He hums at night.\nThe staff stopped answering the corridor phones.",
-	"INTERNAL MEMO\nWard C is sealed. Whatever Dr. Rick is doing in the lower rooms,\nnobody who goes down comes back with the same face.",
-	"SCRAWLED ON PAPER\nTHE EAST GATE OPENS WHEN YOU HAVE ALL THREE PAGES.\nRun. Don't let the guard hear you.",
+	"PATIENT LOG 14\nDr. Rick has stopped charting vitals. Subject 14 ignores the sedatives\nand hums the same hymn every night. The Priest says that is the sign.",
+	"INTERNAL MEMO — BOARD EYES ONLY\nWard C stays sealed. The 'transferred' patients were never transferred.\nThe east gate opens only when all three founder pages are together.",
+	"FOUNDER'S PAGE\nWhat we built here was never a hospital. It was a door.\nIf you are reading this, the door is already open. Run.",
 ]
 
 @onready var level: Node3D = $Level
 @onready var nav: NavigationRegion3D = $Level/Nav
 @onready var player = $Player
 @onready var hud = $HUD
+@onready var pause = $PauseMenu
 @onready var env: Environment = $WorldEnvironment.environment
 @onready var exit_door: StaticBody3D = $Level/Nav/ExitDoor
 @onready var exit_light: OmniLight3D = $Level/ExitLight
@@ -27,6 +28,10 @@ var exit_open := false
 var game_state := "play"
 var rng := RandomNumberGenerator.new()
 var nav_done := false
+var alerted := {}
+var blackout_t := 0.0
+var ending := false
+var test_mode := false
 
 func _ready() -> void:
 	rng.seed = 1337
@@ -43,15 +48,22 @@ func _ready() -> void:
 		e.main = self
 	player.global_position = start_pos + Vector3(0, 0.05, 0)
 	player.yaw = PI
+	hud.set_mode("foot")
+	Settings.apply_to_tree()
 	_bake_nav()
 	var args := OS.get_cmdline_user_args()
 	var is_harness := false
 	for a in args:
-		if a.begins_with("--shots") or a == "--selftest":
+		if a.begins_with("--tour") or a == "--selftest":
 			is_harness = true
 	if not is_harness:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-		hud.say("Find the 3 documents, unlock the east gate, and escape.\nWASD move · SHIFT run · CTRL crouch · N night vision · F flashlight · E interact", 7.0)
+		Sfx.loop("ambient_drone", -9.0, "Ambience")
+		Sfx.loop("wind_rain", -22.0, "Ambience")
+		Sfx.play("door_slam", -1.0)
+		player.add_shake(0.9)
+		hud.say("Find the 3 founder pages, unlock the east gate, and escape.\nN night vision · F flashlight · E interact · SHIFT run · CTRL crouch", 7.0)
+		Game.say("The door locked behind me. Okay. Get the story. Get out.", 5.0, "ELIAS")
 		while not nav_done:
 			await get_tree().process_frame
 		await get_tree().create_timer(1.0).timeout
@@ -101,22 +113,57 @@ func objective_text() -> String:
 		return "OBJECTIVE: reach the EAST GATE"
 	return "OBJECTIVE: find the documents  %d/%d" % [docs_found, docs_total]
 
-func on_enemy_alert(_e) -> void:
-	pass
+func chase_intensity() -> float:
+	var best := 0.0
+	for e in enemies:
+		if e.state == 1 and e.active:
+			var d: float = e.global_position.distance_to(player.global_position)
+			best = maxf(best, clampf(1.0 - (d - 3.0) / 24.0, 0.15, 1.0))
+	return best
+
+func on_enemy_alert(e) -> void:
+	if chasers() == 1:
+		Sfx.play("alert_sting", -7.0)
+	if not alerted.has(e.kind):
+		alerted[e.kind] = true
+		var lines := {
+			"guard": "A guard! He's seen me — run!",
+			"rick": "That's the doctor. Do NOT let him catch me.",
+			"patient": "They're not sick. They're hunting.",
+			"monster": "Oh god. What is that thing?!",
+			"priest": "The priest… he's walking right at me.",
+		}
+		if lines.has(e.kind):
+			Game.say(lines[e.kind], 3.5, "ELIAS")
 
 func on_player_hit(_e) -> void:
 	pass
 
+func blackout(secs: float) -> void:
+	blackout_t = secs
+	for l in $Level/Lamps.get_children():
+		l.set_power(false)
+	Sfx.play("thunder", -4.0)
+	Game.say("The power's gone. Night vision — N. Don't burn the battery.", 5.0, "ELIAS")
+	get_tree().create_timer(secs).timeout.connect(func():
+		for l in $Level/Lamps.get_children():
+			l.set_power(true)
+		Game.say("…the lights came back. Something wanted me to see.", 4.0, "ELIAS"))
+
 func on_player_dead() -> void:
 	game_state = "dead"
+	pause.active = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	hud.show_end("YOU DIED", "Press R to try again", Color(0.85, 0.1, 0.1))
+	hud.show_end("YOU DIED", "R  try again        M  main menu", Color(0.85, 0.1, 0.1))
 
 func _win() -> void:
 	game_state = "won"
 	player.frozen = true
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	hud.show_end("YOU ESCAPED", "Press R to play again", Color(0.8, 0.9, 0.8))
+	pause.active = false
+	hud.show_end("YOU ESCAPED", "", Color(0.8, 0.9, 0.8))
+	Sfx.play("door_slam", -2.0)
+	await get_tree().create_timer(3.0).timeout
+	Game.start_story("ending")
 
 func exit_center() -> Vector3:
 	return Vector3(exit_door.global_position.x + 1.2, 0.0, exit_door.global_position.z)
@@ -130,6 +177,7 @@ func open_exit() -> void:
 	for cs in exit_door.get_children():
 		if cs is CollisionShape3D:
 			cs.disabled = true
+	Sfx.play("gate_open", 0.0)
 	exit_light.light_color = Color(0.2, 1.0, 0.3)
 	exit_sign.modulate = Color(0.3, 1.0, 0.4)
 	hud.say("ALL DOCUMENTS FOUND\nThe east gate grinds open. RUN!", 5.0)
@@ -153,18 +201,45 @@ func interact() -> void:
 	if it == null:
 		return
 	it.take()
+	player.reach()
 	match it.kind:
 		"doc":
 			docs_found += 1
-			hud.say(NOTES[(docs_found - 1) % NOTES.size()], 7.0)
-			if docs_found >= docs_total:
-				open_exit()
+			Sfx.play("paper", -2.0)
+			hud.say(NOTES[(docs_found - 1) % NOTES.size()], 8.0)
+			_story_event(docs_found)
 		"battery":
 			player.battery = minf(100.0, player.battery + 50.0)
+			Sfx.play("battery", -2.0)
 			hud.say("Batteries +50%", 2.5)
 		"medkit":
 			player.health = 100.0
+			Sfx.play("pickup", -2.0)
 			hud.say("Health restored", 2.5)
+
+func _story_event(n: int) -> void:
+	if test_mode:
+		if docs_found >= docs_total:
+			open_exit()
+		return
+	match n:
+		1:
+			Game.say("Hollowbrook never treated anyone. It was a farm.", 4.5, "ELIAS")
+			await get_tree().create_timer(3.5).timeout
+			var mon = enemy_of("monster")
+			if mon:
+				mon.wake()
+				player.add_shake(0.8)
+				Game.say("What was THAT? Something just woke up…", 4.0, "ELIAS")
+		2:
+			await get_tree().create_timer(2.5).timeout
+			blackout(14.0)
+			var pr = enemy_of("priest")
+			if pr:
+				pr.wake()
+		_:
+			if docs_found >= docs_total:
+				open_exit()
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo:
@@ -174,9 +249,10 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_R:
 				if game_state != "play":
 					get_tree().reload_current_scene()
-			KEY_ESCAPE:
-				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif e is InputEventMouseButton and e.pressed and game_state == "play":
+			KEY_M:
+				if game_state == "dead":
+					Game.goto("menu")
+	elif e is InputEventMouseButton and e.pressed and game_state == "play" and not get_tree().paused:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _process(_delta: float) -> void:
@@ -221,7 +297,14 @@ func _shot(dir: String, nm: String) -> void:
 	img.save_png("%s/%s.png" % [dir, nm])
 	print("SHOT ", nm, " ", img.get_size())
 
+func harness(dir: String) -> void:
+	while not nav_done:
+		await get_tree().process_frame
+	await _shots(dir)
+
 func _run_harness(args: PackedStringArray) -> void:
+	if args.size() > 0 and args[0].begins_with("--tour"):
+		return
 	while not nav_done:
 		await get_tree().process_frame
 	for a in args:
@@ -230,6 +313,7 @@ func _run_harness(args: PackedStringArray) -> void:
 			return
 		if a.begins_with("--shots="):
 			await _shots(a.substr(8))
+			get_tree().quit()
 			return
 
 func _hold_enemies() -> void:
@@ -285,6 +369,18 @@ func _shots(dir: String) -> void:
 	await _shot(dir, "06_lineup_all_enemies")
 	for l in line:
 		l[0].position = Vector3(-50, 0, -50)
+	var mon = enemy_of("monster")
+	var pri = enemy_of("priest")
+	_view(_cell(2, 7), -90, 0)
+	_place(mon, _cell(2, 7) + Vector3(7.0, 0, 0.6), Vector3(-1, 0, 0))
+	_place(pri, _cell(2, 7) + Vector3(4.2, 0, -1.0), Vector3(-1, 0, 0))
+	await _shot(dir, "06b_monster_and_priest")
+	mon.position = Vector3(-50, 0, -50)
+	pri.position = Vector3(-50, 0, -50)
+	player.nv_on = true
+	_view(_cell(2, 7), -90, 28)
+	await _shot(dir, "06c_hands_closeup_nv")
+	player.nv_on = false
 	_view(_cell(18, 11) + Vector3(-1, 0, 0), -90, 0)
 	await _shot(dir, "07_ward")
 	for it in items:
@@ -295,7 +391,6 @@ func _shots(dir: String) -> void:
 	await get_tree().create_timer(2.2).timeout
 	_view(_cell(19, 13), -90, 0)
 	await _shot(dir, "08_gate_open")
-	get_tree().quit()
 
 var _fails := 0
 func _check(cond: bool, msg: String) -> void:
@@ -304,6 +399,7 @@ func _check(cond: bool, msg: String) -> void:
 		_fails += 1
 
 func _selftest() -> void:
+	test_mode = true
 	_hold_enemies()
 	var map := nav_map()
 	for it in items:
@@ -371,7 +467,53 @@ func _selftest() -> void:
 	game_state = "play"
 	player.dead = false
 	player.frozen = false
+	player.health = 100.0
 	g.active = false
+	g.position = Vector3(-50, 0, -50)
+	# --- new enemies: Monster (FBX rig) and Priest (FBX rig)
+	var mon = enemy_of("monster")
+	var pri = enemy_of("priest")
+	_check(mon != null and pri != null, "monster and priest exist in the level")
+	_check(mon.skel != null and mon.skel.get_bone_count() > 50, "monster rig loaded (%d bones)" % mon.skel.get_bone_count())
+	_check(pri.skel != null and pri.bones.has("arm_L") and pri.bones.has("thigh_R"), "priest rig bones mapped (arms/legs)")
+	_check(mon.dormant and not mon.active, "monster starts dormant")
+	_view(_cell(2, 7), -90, 0)
+	_place(mon, _cell(5, 7), Vector3(-1, 0, 0))
+	mon.wake()
+	_check(not mon.dormant and mon.active, "monster wakes up")
+	t = 0.0
+	while t < 3.0 and mon.state != 1:
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+	_check(mon.state == 1, "monster spots player and chases")
+	h0 = player.health
+	t = 0.0
+	while t < 12.0 and player.health >= h0:
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+	_check(absf((h0 - player.health) - 70.0) < 0.5, "monster deals 70 dmg (%.0f -> %.0f)" % [h0, player.health])
+	mon.active = false
+	mon.position = Vector3(-50, 0, -50)
+	player.health = 100.0
+	player.dead = false
+	game_state = "play"
+	_check(pri.dormant, "priest starts dormant")
+	pri.wake()
+	_check(pri.active and pri.loop_voice.playing, "priest wakes and chants (3D audio loop)")
+	pri.active = false
+	pri.position = Vector3(-50, 0, -50)
+	var lamps_node: Node = $Level/Lamps
+	blackout(0.5)
+	await get_tree().process_frame
+	var all_off := true
+	for l in lamps_node.get_children():
+		all_off = all_off and not l.light.visible
+	_check(all_off, "blackout turns every lamp off")
+	await get_tree().create_timer(0.8).timeout
+	var all_on := true
+	for l in lamps_node.get_children():
+		all_on = all_on and l.light.visible
+	_check(all_on, "lamps come back on")
 	_view(exit_center(), 0, 0)
 	await get_tree().create_timer(1.0).timeout
 	await get_tree().process_frame

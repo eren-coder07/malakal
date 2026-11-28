@@ -1,14 +1,14 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="PackedScene" path="res://assets/models/old_bed_frame/old_bed_frame.gltf" id="1_beg2c"]
+[ext_resource type="PackedScene" path="res://assets/models/old_bed_frame/old_bed_frame.gltf" id="1_kg302"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_iuwm1"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_tpcy6"]
 size = Vector3(0.904658, 1.20148, 2.00173)
 
 [node name="BedFrame" type="StaticBody3D"]
 
-[node name="Model" type="Node3D" parent="." instance=ExtResource("1_beg2c")]
+[node name="Model" type="Node3D" parent="." instance=ExtResource("1_kg302")]
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00472245, 0.600742, 0.0024116)
-shape = SubResource("BoxShape3D_iuwm1")
+shape = SubResource("BoxShape3D_tpcy6")

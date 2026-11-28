@@ -1,6 +1,6 @@
-extends SceneTree
+extends Node
 ## Generates every .tscn in the project (level, props, items, enemies, player, HUD, main).
-## Run:  godot --headless --path . --script res://tools/build_scenes.gd
+## Run:  godot --headless --path . res://tools/build_runner.tscn   (autoloads must exist)
 ## Open the resulting scenes in the Godot editor to move/edit any model.
 
 const CELL := 4.0
@@ -13,14 +13,14 @@ const LAYOUT: Array[String] = [
 	"#########################",
 	"#S..#.....#.......#.....#",
 	"#...#..f..#...b...#..K..#",
-	"#.c.D.....#.......D..o..#",
+	"#.c.D..N..#.......D..o..#",
 	"#...#..d..#...b...#.....#",
 	"###.#######.......#######",
 	"#.......w...........t...#",
 	"#.....o.....P.c.........#",
 	"#.......B.........w.....#",
 	"####.######.###.#########",
-	"#....#.....#...#........#",
+	"#....#.....#.Y.#........#",
 	"#.B..#..K..#.M.#...c.o..#",
 	"#....D.....D...D....f...#",
 	"#..G.#..R..#...#..P...K.E",
@@ -46,7 +46,7 @@ var rng := RandomNumberGenerator.new()
 var rows: Array[String] = []
 var mats := {}
 
-func _init() -> void:
+func _ready() -> void:
 	rng.seed = 42
 	for r in LAYOUT:
 		rows.append(r + "#")
@@ -57,13 +57,14 @@ func _init() -> void:
 		_prop_scene(PROPS[k][0], PROPS[k][1])
 	_lamp_scene()
 	_item_scenes()
+	_arms_scene()
 	_enemy_scenes()
 	_player_scene()
 	_hud_scene()
 	_level_scene()
 	_main_scene()
 	print("SCENES BUILT")
-	quit()
+	get_tree().quit()
 
 # ------------------------------------------------------------ helpers
 func add(parent: Node, child: Node, owner_node: Node, nm := "") -> Node:
@@ -196,37 +197,180 @@ func _item_scenes() -> void:
 	_glow(m, m, Color(1.0, 0.4, 0.4), 3.0, 0.6, 0.6)
 	save_scene(m, "res://scenes/items/medkit.tscn")
 
+func _apose_mesh(src: String, dst: String) -> String:
+	## The OBJ rips are T-posed. Rotate the arm vertices about the shoulders so the arms hang.
+	var mesh: ArrayMesh = load(src)
+	var out := ArrayMesh.new()
+	var sx := 28.0
+	var sy := 146.0
+	var ramp := 12.0
+	var ang := deg_to_rad(72.0)
+	for si in mesh.get_surface_count():
+		var arr := mesh.surface_get_arrays(si)
+		var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var norms: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+		for i in verts.size():
+			var v := verts[i]
+			var ax := absf(v.x)
+			var w := clampf((ax - sx) / ramp, 0.0, 1.0)
+			w = w * w * (3.0 - 2.0 * w)
+			if w > 0.0 and v.y > 85.0:
+				var sgn := 1.0 if v.x > 0.0 else -1.0
+				var a := -sgn * ang * w
+				var rel := Vector2(v.x - sx * sgn, v.y - sy).rotated(a)
+				verts[i] = Vector3(rel.x + sx * sgn, rel.y + sy, v.z)
+				if i < norms.size():
+					var nn := Vector2(norms[i].x, norms[i].y).rotated(a)
+					norms[i] = Vector3(nn.x, nn.y, norms[i].z)
+		arr[Mesh.ARRAY_VERTEX] = verts
+		arr[Mesh.ARRAY_NORMAL] = norms
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		out.surface_set_material(si, mesh.surface_get_material(si))
+	ResourceSaver.save(out, dst)
+	return dst
+
 func _enemy_scenes() -> void:
+	var g := "res://assets/chars/"
 	var defs := [
-		["Guard", "guard", "res://assets/chars/guard/guard.obj", 0.0, 1.7, 3.9, 34.0],
-		["DrRick", "rick", "res://assets/chars/rick/rick.obj", 180.0, 1.5, 4.5, 50.0],
-		["Patient1", "patient", "res://assets/chars/patient1/patient1.obj", 0.0, 1.2, 3.0, 20.0],
-		["Patient3", "patient", "res://assets/chars/patient3/patient3.obj", 0.0, 1.2, 3.0, 20.0],
+		# name, kind, mesh, yaw, patrol, chase, dmg, growl, step, step_pitch, voice_loop, sight
+		["Guard", "guard", _apose_mesh(g + "guard/guard.obj", g + "guard/guard_apose.res"), 0.0, 1.7, 3.9, 34.0, "growl_guard", "step_3", 0.75, "", 16.0],
+		["DrRick", "rick", _apose_mesh(g + "rick/rick.obj", g + "rick/rick_apose.res"), 180.0, 1.5, 4.5, 50.0, "growl_guard", "step_2", 0.85, "", 16.0],
+		["Patient1", "patient", _apose_mesh(g + "patient1/patient1.obj", g + "patient1/patient1_apose.res"), 0.0, 1.2, 3.0, 20.0, "growl_patient", "", 1.0, "", 14.0],
+		["Patient3", "patient", _apose_mesh(g + "patient3/patient3.obj", g + "patient3/patient3_apose.res"), 0.0, 1.2, 3.0, 20.0, "growl_patient", "", 1.0, "", 14.0],
 	]
 	for d in defs:
-		var root := CharacterBody3D.new()
-		root.name = d[0]
-		root.set_script(load("res://enemy.gd"))
-		root.set("kind", d[1])
-		root.set("patrol_speed", d[4])
-		root.set("chase_speed", d[5])
-		root.set("damage", d[6])
-		root.add_to_group("enemies", true)
-		var cs := CollisionShape3D.new()
-		var cap := CapsuleShape3D.new()
-		cap.radius = 0.4
-		cap.height = 1.8
-		cs.shape = cap
-		cs.position.y = 0.9
-		add(root, cs, root, "CollisionShape3D")
-		var body := Node3D.new()
-		add(root, body, root, "Body")
+		var root := _enemy_root(d[0], d[1], d[4], d[5], d[6], d[7], d[8], d[9], d[10], d[11])
+		var body := root.get_node("Body")
 		var mi := MeshInstance3D.new()
 		mi.mesh = load(d[2])
 		mi.scale = Vector3.ONE * 0.01
 		mi.rotation.y = deg_to_rad(d[3])
 		add(body, mi, root, "Model")
 		save_scene(root, "res://scenes/enemies/%s.tscn" % (d[0] as String).to_snake_case())
+	# rigged FBX enemies: model is an instanced scene (skeleton visible in the editor)
+	var rigs := [
+		["Monster", "monster", g + "monster/monster.fbx", 0.5, 1.4, 4.2, 70.0, "roar_monster", "step_heavy", 1.0, "", 20.0, {
+			"Soldier_V3_ID1": {"albedo": g + "monster/id_1_d.png", "normal": g + "monster/id_1_n.png"},
+			"Solider_V3_ID2": {"albedo": g + "monster/id_2_d_bloody.png"},
+			"Solider_V3_ID3": {"albedo": g + "monster/id_3_d_2.png", "normal": g + "monster/id_3_n_2.png"},
+		}],
+		["Priest", "priest", g + "priest/priest.fbx", 0.41, 1.5, 3.7, 45.0, "growl_patient", "step_1", 0.7, "priest_chant", 18.0, {
+			"Priest_Face_CINE": {"albedo": g + "priest/head_d.png", "normal": g + "priest/head_n.png"},
+			"Priest_body": {"albedo": g + "priest/body_d.png", "normal": g + "priest/body_n.png"},
+			"Priest_leg": {"albedo": g + "priest/skirt_d.png", "normal": g + "priest/skirt_n.png"},
+			"Priest_leg_2_sided": {"albedo": g + "priest/skirt_d.png", "normal": g + "priest/skirt_n.png"},
+			"Priest_Eye_INST": {"albedo": g + "priest/eye_maxiris_da.png"},
+		}],
+	]
+	for d in rigs:
+		var root := _enemy_root(d[0], d[1], d[4], d[5], d[6], d[7], d[8], d[9], d[10], d[11])
+		root.set("skin_map", d[12])
+		var mdl := inst(d[2])
+		mdl.scale = Vector3.ONE * d[3]
+		mdl.rotation.y = PI
+		add(root.get_node("Body"), mdl, root, "Model")
+		save_scene(root, "res://scenes/enemies/%s.tscn" % (d[0] as String).to_snake_case())
+
+func _enemy_root(nm: String, kind: String, ps: float, cs: float, dmg: float, growl: String, step: String, step_pitch: float, vloop: String, sight: float) -> CharacterBody3D:
+	var root := CharacterBody3D.new()
+	root.name = nm
+	root.set_script(load("res://enemy.gd"))
+	root.set("kind", kind)
+	root.set("patrol_speed", ps)
+	root.set("chase_speed", cs)
+	root.set("damage", dmg)
+	root.set("growl_sound", growl)
+	root.set("step_sound", step)
+	root.set("step_pitch", step_pitch)
+	root.set("voice_loop", vloop)
+	root.set("sight_range", sight)
+	root.add_to_group("enemies", true)
+	var cs_node := CollisionShape3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.4
+	cap.height = 1.8
+	cs_node.shape = cap
+	cs_node.position.y = 0.9
+	add(root, cs_node, root, "CollisionShape3D")
+	add(root, Node3D.new(), root, "Body")
+	return root
+
+func _arms_scene() -> void:
+	var root := Node3D.new()
+	root.name = "Arms"
+	root.set_script(load("res://arms.gd"))
+	var sleeve := StandardMaterial3D.new()
+	sleeve.albedo_color = Color(0.26, 0.29, 0.22)
+	sleeve.roughness = 0.9
+	sleeve.emission_enabled = true
+	sleeve.emission = Color(0.26, 0.29, 0.22)
+	sleeve.emission_energy_multiplier = 0.22
+	var skin := StandardMaterial3D.new()
+	skin.albedo_color = Color(0.80, 0.60, 0.48)
+	skin.roughness = 0.62
+	skin.emission_enabled = true
+	skin.emission = Color(0.80, 0.60, 0.48)
+	skin.emission_energy_multiplier = 0.30
+	for sd in ["L", "R"]:
+		var sg := -1.0 if sd == "L" else 1.0
+		var up := MeshInstance3D.new()
+		var upm := CapsuleMesh.new()
+		upm.radius = 0.052
+		upm.height = 0.30
+		upm.material = sleeve
+		up.mesh = upm
+		add(root, up, root, "Upper_" + sd)
+		var el := MeshInstance3D.new()
+		var elm := SphereMesh.new()
+		elm.radius = 0.054
+		elm.height = 0.108
+		elm.material = sleeve
+		el.mesh = elm
+		add(root, el, root, "Elbow_" + sd)
+		var fo := MeshInstance3D.new()
+		var fom := CapsuleMesh.new()
+		fom.radius = 0.040
+		fom.height = 0.27
+		fom.material = skin
+		fo.mesh = fom
+		add(root, fo, root, "Fore_" + sd)
+		var cuff := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.056
+		cm.bottom_radius = 0.056
+		cm.height = 0.06
+		cm.material = sleeve
+		cuff.mesh = cm
+		add(fo, cuff, root, "Cuff")
+		cuff.position = Vector3(0, -0.095, 0)
+		var hand := Node3D.new()
+		add(root, hand, root, "Hand_" + sd)
+		var palm := MeshInstance3D.new()
+		var pm := BoxMesh.new()
+		pm.size = Vector3(0.085, 0.09, 0.032)
+		pm.material = skin
+		palm.mesh = pm
+		add(hand, palm, root, "Palm")
+		palm.position = Vector3(0, 0.05, 0)
+		for i in 4:
+			var f := MeshInstance3D.new()
+			var fm := CapsuleMesh.new()
+			fm.radius = 0.0095
+			fm.height = 0.075 - absf(i - 1.5) * 0.004
+			fm.material = skin
+			f.mesh = fm
+			add(hand, f, root, "Finger%d" % (i + 1))
+			f.position = Vector3(-0.0315 + i * 0.021, 0.118, 0.006)
+		var th := MeshInstance3D.new()
+		var tm := CapsuleMesh.new()
+		tm.radius = 0.011
+		tm.height = 0.06
+		tm.material = skin
+		th.mesh = tm
+		add(hand, th, root, "Thumb")
+		th.position = Vector3(-sg * 0.052, 0.045, 0.012)
+		th.rotation.z = deg_to_rad(-sg * 38.0)
+	save_scene(root, "res://scenes/arms.tscn")
 
 func _player_scene() -> void:
 	var root := CharacterBody3D.new()
@@ -256,8 +400,11 @@ func _player_scene() -> void:
 	fl.shadow_enabled = true
 	fl.position = Vector3(0.15, -0.1, -0.2)
 	add(cam, fl, root, "Flashlight")
+	var vm := Node3D.new()
+	add(cam, vm, root, "ViewModel")
 	var cc := inst(model_path("vintage_video_camera"))
-	add(cam, cc, root, "Camcorder")
+	add(vm, cc, root, "Camcorder")
+	add(vm, inst("res://scenes/arms.tscn"), root, "Arms")
 	var bb := Util.aabb_of(cc)
 	var s := 0.22 / maxf(bb.size.x, maxf(bb.size.y, bb.size.z))
 	cc.scale = Vector3.ONE * s
@@ -365,6 +512,12 @@ func _level_scene() -> void:
 					var n := inst("res://scenes/items/medkit.tscn")
 					add(items, n, lv, "Medkit_" + tag)
 					n.position = p + Vector3(0.3, 0, -0.3)
+				"N", "Y":
+					var n := inst("res://scenes/enemies/monster.tscn" if ch == "N" else "res://scenes/enemies/priest.tscn")
+					add(enemies, n, lv, n.name + "_" + tag)
+					n.position = p + Vector3(0, 0.05, 0)
+					n.set("dormant", true)
+					n.rotation.y = PI * (0.0 if ch == "N" else 0.5)
 				"G", "R", "P":
 					var path := ""
 					if ch == "G":
@@ -459,4 +612,7 @@ func _main_scene() -> void:
 	pl.position = cell_pos(1, 1) + Vector3(0, 0.05, 0)
 	pl.rotation.y = PI
 	add(root, inst_node("res://scenes/hud.tscn"), root, "HUD")
+	var pm := CanvasLayer.new()
+	pm.set_script(load("res://pause_menu.gd"))
+	add(root, pm, root, "PauseMenu")
 	save_scene(root, "res://main.tscn")

@@ -1,13 +1,13 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="Script" path="res://item.gd" id="1_rfu46"]
-[ext_resource type="PackedScene" path="res://assets/models/medical_box/medical_box.gltf" id="2_kfrxi"]
+[ext_resource type="Script" path="res://item.gd" id="1_fv4as"]
+[ext_resource type="PackedScene" path="res://assets/models/medical_box/medical_box.gltf" id="2_g0p7w"]
 
 [node name="Medkit" type="Node3D"]
-script = ExtResource("1_rfu46")
+script = ExtResource("1_fv4as")
 kind = "medkit"
 
-[node name="Model" type="Node3D" parent="." instance=ExtResource("2_kfrxi")]
+[node name="Model" type="Node3D" parent="." instance=ExtResource("2_g0p7w")]
 
 [node name="Glow" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)

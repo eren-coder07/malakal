@@ -1,14 +1,14 @@
 [gd_resource type="StandardMaterial3D" load_steps=4 format=3]
 
-[ext_resource type="Texture2D" path="res://assets/tex/rusty_metal_02/rusty_metal_02_Diffuse.jpg" id="1_c6jlp"]
-[ext_resource type="Texture2D" path="res://assets/tex/rusty_metal_02/rusty_metal_02_nor_gl.jpg" id="2_83xi0"]
-[ext_resource type="Texture2D" path="res://assets/tex/rusty_metal_02/rusty_metal_02_Rough.jpg" id="3_372pw"]
+[ext_resource type="Texture2D" path="res://assets/tex/rusty_metal_02/rusty_metal_02_Diffuse.jpg" id="1_etsnw"]
+[ext_resource type="Texture2D" path="res://assets/tex/rusty_metal_02/rusty_metal_02_nor_gl.jpg" id="2_cm6ly"]
+[ext_resource type="Texture2D" path="res://assets/tex/rusty_metal_02/rusty_metal_02_Rough.jpg" id="3_j5aaq"]
 
 [resource]
-albedo_texture = ExtResource("1_c6jlp")
-roughness_texture = ExtResource("3_372pw")
+albedo_texture = ExtResource("1_etsnw")
+roughness_texture = ExtResource("3_j5aaq")
 normal_enabled = true
-normal_texture = ExtResource("2_83xi0")
+normal_texture = ExtResource("2_cm6ly")
 uv1_scale = Vector3(0.5, 0.5, 0.5)
 uv1_triplanar = true
 uv1_world_triplanar = true

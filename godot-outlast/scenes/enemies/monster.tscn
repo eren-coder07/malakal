@@ -1,0 +1,43 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://enemy.gd" id="1_6n27n"]
+[ext_resource type="PackedScene" path="res://assets/chars/monster/monster.fbx" id="2_a87ge"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_rvv35"]
+radius = 0.4
+height = 1.8
+
+[node name="Monster" type="CharacterBody3D" groups=["enemies"]]
+script = ExtResource("1_6n27n")
+kind = "monster"
+patrol_speed = 1.4
+chase_speed = 4.2
+damage = 70.0
+sight_range = 20.0
+dormant = false
+growl_sound = "roar_monster"
+step_sound = "step_heavy"
+step_pitch = 1.0
+voice_loop = ""
+skin_map = {
+"Soldier_V3_ID1": {
+"albedo": "res://assets/chars/monster/id_1_d.png",
+"normal": "res://assets/chars/monster/id_1_n.png"
+},
+"Solider_V3_ID2": {
+"albedo": "res://assets/chars/monster/id_2_d_bloody.png"
+},
+"Solider_V3_ID3": {
+"albedo": "res://assets/chars/monster/id_3_d_2.png",
+"normal": "res://assets/chars/monster/id_3_n_2.png"
+}
+}
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_rvv35")
+
+[node name="Body" type="Node3D" parent="."]
+
+[node name="Model" type="Node3D" parent="Body" instance=ExtResource("2_a87ge")]
+transform = Transform3D(-0.5, 0, -4.37114e-08, 0, 0.5, 0, 4.37114e-08, 0, -0.5, 0, 0, 0)
