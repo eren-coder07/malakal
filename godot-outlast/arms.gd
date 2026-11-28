@@ -18,7 +18,7 @@ var arm := {}
 
 func _ready() -> void:
 	for s in ["L", "R"]:
-		var sg := 1.0 if s == "R" else -1.0
+		var sg := -1.0 if s == "R" else 1.0     # +X mesh = the rip's left arm
 		var mi: MeshInstance3D = get_node("ArmMesh_" + s)
 		mi.scale = Vector3.ONE * MODEL_SCALE
 		var E := Vector3(E_R.x * sg - S_R.x * sg, E_R.y - S_R.y, E_R.z - S_R.z)

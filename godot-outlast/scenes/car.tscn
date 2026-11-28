@@ -1,17 +1,17 @@
 [gd_scene load_steps=10 format=3]
 
-[ext_resource type="Script" path="res://car.gd" id="1_hfp3w"]
-[ext_resource type="PackedScene" path="res://assets/chars/jeep/jeep.fbx" id="2_uibu2"]
-[ext_resource type="ArrayMesh" path="res://assets/chars/jeep/wheel_rest.res" id="3_fku5r"]
-[ext_resource type="ArrayMesh" path="res://assets/chars/jeep/wheel_FL.res" id="4_mgn4c"]
-[ext_resource type="ArrayMesh" path="res://assets/chars/jeep/wheel_FR.res" id="5_8c7p5"]
-[ext_resource type="ArrayMesh" path="res://assets/chars/jeep/wheel_RL.res" id="6_kqvdg"]
-[ext_resource type="ArrayMesh" path="res://assets/chars/jeep/wheel_RR.res" id="7_nibp3"]
-[ext_resource type="PackedScene" path="res://scenes/arms.tscn" id="8_30wqa"]
-[ext_resource type="Script" path="res://arms.gd" id="9_wqduh"]
+[ext_resource type="Script" path="res://car.gd" id="1_gxfye"]
+[ext_resource type="PackedScene" path="res://assets/chars/jeep/jeep.fbx" id="2_vdt3l"]
+[ext_resource type="ArrayMesh" path="res://assets/chars/jeep/wheel_rest.res" id="3_dsujo"]
+[ext_resource type="ArrayMesh" path="res://assets/chars/jeep/wheel_FL.res" id="4_07jxh"]
+[ext_resource type="ArrayMesh" path="res://assets/chars/jeep/wheel_FR.res" id="5_tfinx"]
+[ext_resource type="ArrayMesh" path="res://assets/chars/jeep/wheel_RL.res" id="6_8i1p8"]
+[ext_resource type="ArrayMesh" path="res://assets/chars/jeep/wheel_RR.res" id="7_ppe0b"]
+[ext_resource type="PackedScene" path="res://scenes/arms.tscn" id="8_m25dh"]
+[ext_resource type="Script" path="res://arms.gd" id="9_vk6ld"]
 
 [node name="Car" type="Node3D"]
-script = ExtResource("1_hfp3w")
+script = ExtResource("1_gxfye")
 steer_center = Vector3(0.0391771, 0.117826, 0.00411145)
 steer_axis = Vector3(-0.000309811, -0.271075, 0.962558)
 steer_radius = 0.0251692
@@ -50,29 +50,29 @@ skin_map = {
 [node name="Body" type="Node3D" parent="Chassis"]
 transform = Transform3D(-10.4572, 0.946862, -9.17939e-07, 0.946862, 10.4572, 0, 9.14199e-07, -8.27773e-08, -10.5, 0, -0.0525, 0)
 
-[node name="Jeep" type="Node3D" parent="Chassis/Body" instance=ExtResource("2_uibu2")]
+[node name="Jeep" type="Node3D" parent="Chassis/Body" instance=ExtResource("2_vdt3l")]
 
 [node name="ChassisParts" type="MeshInstance3D" parent="Chassis/Body"]
-mesh = ExtResource("3_fku5r")
+mesh = ExtResource("3_dsujo")
 
 [node name="Wheel_FL" type="MeshInstance3D" parent="Chassis/Body"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0701047, 0.0365766, 0.136859)
-mesh = ExtResource("4_mgn4c")
+mesh = ExtResource("4_07jxh")
 metadata/radius = 0.400808
 
 [node name="Wheel_FR" type="MeshInstance3D" parent="Chassis/Body"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0697767, 0.0498061, 0.137329)
-mesh = ExtResource("5_8c7p5")
+mesh = ExtResource("5_tfinx")
 metadata/radius = 0.3946
 
 [node name="Wheel_RL" type="MeshInstance3D" parent="Chassis/Body"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0701047, 0.0365766, -0.0896483)
-mesh = ExtResource("6_kqvdg")
+mesh = ExtResource("6_8i1p8")
 metadata/radius = 0.400808
 
 [node name="Wheel_RR" type="MeshInstance3D" parent="Chassis/Body"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0698663, 0.0509732, -0.0891785)
-mesh = ExtResource("7_nibp3")
+mesh = ExtResource("7_ppe0b")
 metadata/radius = 0.398276
 
 [node name="Seat" type="Node3D" parent="Chassis"]
@@ -104,7 +104,7 @@ light_color = Color(1, 0.7, 0.4, 1)
 light_energy = 0.35
 omni_range = 2.6
 
-[node name="Arms" type="Node3D" parent="Chassis" instance=ExtResource("8_30wqa")]
-script = ExtResource("9_wqduh")
+[node name="Arms" type="Node3D" parent="Chassis" instance=ExtResource("8_m25dh")]
+script = ExtResource("9_vk6ld")
 shoulder_l = Vector3(-0.495999, 1.05058, 0.66583)
 shoulder_r = Vector3(-0.0759991, 1.05058, 0.66583)

@@ -1,46 +1,46 @@
 [gd_scene load_steps=8 format=3]
 
-[ext_resource type="Script" path="res://arms.gd" id="1_ypte4"]
-[ext_resource type="ArrayMesh" path="res://assets/chars/miles/arm_L.res" id="2_v4rst"]
-[ext_resource type="Shader" path="res://arms.gdshader" id="3_4lvbh"]
-[ext_resource type="Texture2D" path="res://assets/chars/miles/id_2_d.png" id="4_w7wba"]
-[ext_resource type="ArrayMesh" path="res://assets/chars/miles/arm_R.res" id="5_83ojh"]
+[ext_resource type="Script" path="res://arms.gd" id="1_q770u"]
+[ext_resource type="ArrayMesh" path="res://assets/chars/miles/arm_L.res" id="2_w13xi"]
+[ext_resource type="Shader" path="res://arms.gdshader" id="3_gry2w"]
+[ext_resource type="Texture2D" path="res://assets/chars/miles/id_2_d.png" id="4_285s6"]
+[ext_resource type="ArrayMesh" path="res://assets/chars/miles/arm_R.res" id="5_gu00o"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_b3ibu"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ai7dy"]
 render_priority = 0
-shader = ExtResource("3_4lvbh")
+shader = ExtResource("3_gry2w")
 shader_parameter/R_u = null
 shader_parameter/R_f = null
 shader_parameter/E_rest = null
 shader_parameter/blend_lo = null
 shader_parameter/blend_hi = null
 shader_parameter/glow = null
-shader_parameter/albedo_tex = ExtResource("4_w7wba")
+shader_parameter/albedo_tex = ExtResource("4_285s6")
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_shdua"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ndnc8"]
 render_priority = 0
-shader = ExtResource("3_4lvbh")
+shader = ExtResource("3_gry2w")
 shader_parameter/R_u = null
 shader_parameter/R_f = null
 shader_parameter/E_rest = null
 shader_parameter/blend_lo = null
 shader_parameter/blend_hi = null
 shader_parameter/glow = null
-shader_parameter/albedo_tex = ExtResource("4_w7wba")
+shader_parameter/albedo_tex = ExtResource("4_285s6")
 
 [node name="Arms" type="Node3D"]
-script = ExtResource("1_ypte4")
+script = ExtResource("1_q770u")
 shoulder_l = Vector3(-0.19, -0.27, 0.12)
 shoulder_r = Vector3(0.19, -0.27, 0.12)
 
 [node name="ArmMesh_L" type="MeshInstance3D" parent="."]
 cast_shadow = 0
 extra_cull_margin = 8.0
-mesh = ExtResource("2_v4rst")
-surface_material_override/0 = SubResource("ShaderMaterial_b3ibu")
+mesh = ExtResource("2_w13xi")
+surface_material_override/0 = SubResource("ShaderMaterial_ai7dy")
 
 [node name="ArmMesh_R" type="MeshInstance3D" parent="."]
 cast_shadow = 0
 extra_cull_margin = 8.0
-mesh = ExtResource("5_83ojh")
-surface_material_override/0 = SubResource("ShaderMaterial_shdua")
+mesh = ExtResource("5_gu00o")
+surface_material_override/0 = SubResource("ShaderMaterial_ndnc8")

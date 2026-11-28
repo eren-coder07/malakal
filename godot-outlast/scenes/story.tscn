@@ -1,8 +1,8 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://story.gd" id="1_2ssnd"]
+[ext_resource type="Script" path="res://story.gd" id="1_3w461"]
 
 [node name="Story" type="Control"]
 layout_mode = 3
 anchors_preset = 0
-script = ExtResource("1_2ssnd")
+script = ExtResource("1_3w461")

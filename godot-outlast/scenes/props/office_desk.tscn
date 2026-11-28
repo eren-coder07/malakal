@@ -1,14 +1,14 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="PackedScene" path="res://assets/models/metal_office_desk/metal_office_desk.gltf" id="1_8txii"]
+[ext_resource type="PackedScene" path="res://assets/models/metal_office_desk/metal_office_desk.gltf" id="1_aapq2"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_ff2jr"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_tqmd6"]
 size = Vector3(2, 0.7875, 0.947214)
 
 [node name="OfficeDesk" type="StaticBody3D"]
 
-[node name="Model" type="Node3D" parent="." instance=ExtResource("1_8txii")]
+[node name="Model" type="Node3D" parent="." instance=ExtResource("1_aapq2")]
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.96046e-07, 0.39375, 0.0044966)
-shape = SubResource("BoxShape3D_ff2jr")
+shape = SubResource("BoxShape3D_tqmd6")

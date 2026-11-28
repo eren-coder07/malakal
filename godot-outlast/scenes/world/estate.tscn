@@ -1,212 +1,212 @@
 [gd_scene load_steps=28 format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/world/house.tscn" id="1_hmpei"]
-[ext_resource type="Material" path="res://materials/ground.tres" id="2_fo5lr"]
-[ext_resource type="Material" path="res://materials/gravel.tres" id="3_1abnn"]
-[ext_resource type="PackedScene" path="res://assets/models/modular_chainlink_fence/modular_chainlink_fence.gltf" id="4_chtfa"]
-[ext_resource type="Material" path="res://materials/stone.tres" id="5_r0wbc"]
-[ext_resource type="Script" path="res://lamp.gd" id="6_1dkxn"]
-[ext_resource type="PackedScene" path="res://assets/models/large_iron_gate/large_iron_gate.gltf" id="7_ma3ck"]
-[ext_resource type="PackedScene" path="res://assets/models/gothic_statue/gothic_statue.gltf" id="8_blfcw"]
-[ext_resource type="PackedScene" path="res://assets/models/street_lamp_02/street_lamp_02.gltf" id="9_nvhg6"]
-[ext_resource type="PackedScene" path="res://scenes/world/tree_b.tscn" id="10_4jr7v"]
-[ext_resource type="PackedScene" path="res://scenes/world/log.tscn" id="11_xkgtk"]
-[ext_resource type="PackedScene" path="res://scenes/world/tree_a.tscn" id="12_0gimg"]
-[ext_resource type="PackedScene" path="res://scenes/world/stump.tscn" id="13_johxv"]
+[ext_resource type="PackedScene" path="res://scenes/world/house.tscn" id="1_nsvtq"]
+[ext_resource type="Material" path="res://materials/ground.tres" id="2_lc5ag"]
+[ext_resource type="Material" path="res://materials/gravel.tres" id="3_u01fd"]
+[ext_resource type="PackedScene" path="res://assets/models/modular_chainlink_fence/modular_chainlink_fence.gltf" id="4_trsbm"]
+[ext_resource type="Material" path="res://materials/stone.tres" id="5_88h2t"]
+[ext_resource type="Script" path="res://lamp.gd" id="6_lbkal"]
+[ext_resource type="PackedScene" path="res://assets/models/large_iron_gate/large_iron_gate.gltf" id="7_q4dv5"]
+[ext_resource type="PackedScene" path="res://assets/models/gothic_statue/gothic_statue.gltf" id="8_et65q"]
+[ext_resource type="PackedScene" path="res://assets/models/street_lamp_02/street_lamp_02.gltf" id="9_wbltw"]
+[ext_resource type="PackedScene" path="res://scenes/world/tree_b.tscn" id="10_vey27"]
+[ext_resource type="PackedScene" path="res://scenes/world/log.tscn" id="11_cdem7"]
+[ext_resource type="PackedScene" path="res://scenes/world/tree_a.tscn" id="12_pyneo"]
+[ext_resource type="PackedScene" path="res://scenes/world/stump.tscn" id="13_4e7vi"]
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_h3xp1"]
-material = ExtResource("2_fo5lr")
+[sub_resource type="PlaneMesh" id="PlaneMesh_js753"]
+material = ExtResource("2_lc5ag")
 size = Vector2(80, 80)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_0uyfq"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_73j0n"]
 size = Vector3(240, 1, 320)
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_8ib3x"]
-material = ExtResource("3_1abnn")
+[sub_resource type="PlaneMesh" id="PlaneMesh_taknq"]
+material = ExtResource("3_u01fd")
 size = Vector2(6.5, 100)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_caikc"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_0grtl"]
 size = Vector3(22.4, 2, 0.3)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_5ml6u"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_onjm0"]
 size = Vector3(22.4, 2, 0.3)
 
-[sub_resource type="BoxMesh" id="BoxMesh_tjlbu"]
-material = ExtResource("5_r0wbc")
+[sub_resource type="BoxMesh" id="BoxMesh_nhdxy"]
+material = ExtResource("5_88h2t")
 size = Vector3(1.3, 4.2, 1.3)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_4sysw"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_na7sb"]
 size = Vector3(1.3, 4.2, 1.3)
 
-[sub_resource type="BoxMesh" id="BoxMesh_lde40"]
-material = ExtResource("5_r0wbc")
+[sub_resource type="BoxMesh" id="BoxMesh_x4s0a"]
+material = ExtResource("5_88h2t")
 size = Vector3(1.3, 4.2, 1.3)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_emvbw"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_jhglh"]
 size = Vector3(1.3, 4.2, 1.3)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_w3j0v"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_16bps"]
 size = Vector3(4.6, 2.4, 0.3)
 
-[sub_resource type="BoxMesh" id="BoxMesh_kgbbf"]
-material = ExtResource("5_r0wbc")
+[sub_resource type="BoxMesh" id="BoxMesh_p02lt"]
+material = ExtResource("5_88h2t")
 size = Vector3(1.4, 0.5, 1.4)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_oossq"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_1idaj"]
 size = Vector3(1.4, 0.5, 1.4)
 
-[sub_resource type="BoxMesh" id="BoxMesh_igl5g"]
-material = ExtResource("5_r0wbc")
+[sub_resource type="BoxMesh" id="BoxMesh_e3jgj"]
+material = ExtResource("5_88h2t")
 size = Vector3(1.4, 0.5, 1.4)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_al5oo"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_7h6w1"]
 size = Vector3(1.4, 0.5, 1.4)
 
 [node name="Estate" type="Node3D"]
 
-[node name="House" type="Node3D" parent="." instance=ExtResource("1_hmpei")]
+[node name="House" type="Node3D" parent="." instance=ExtResource("1_nsvtq")]
 
 [node name="Ground" type="Node3D" parent="."]
 
 [node name="Tile_-1_-1" type="MeshInstance3D" parent="Ground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 0, -50)
 cast_shadow = 0
-mesh = SubResource("PlaneMesh_h3xp1")
+mesh = SubResource("PlaneMesh_js753")
 
 [node name="Tile_-1_0" type="MeshInstance3D" parent="Ground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 0, 30)
 cast_shadow = 0
-mesh = SubResource("PlaneMesh_h3xp1")
+mesh = SubResource("PlaneMesh_js753")
 
 [node name="Tile_-1_1" type="MeshInstance3D" parent="Ground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 0, 110)
 cast_shadow = 0
-mesh = SubResource("PlaneMesh_h3xp1")
+mesh = SubResource("PlaneMesh_js753")
 
 [node name="Tile_-1_2" type="MeshInstance3D" parent="Ground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 0, 190)
 cast_shadow = 0
-mesh = SubResource("PlaneMesh_h3xp1")
+mesh = SubResource("PlaneMesh_js753")
 
 [node name="Tile_0_-1" type="MeshInstance3D" parent="Ground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -50)
 cast_shadow = 0
-mesh = SubResource("PlaneMesh_h3xp1")
+mesh = SubResource("PlaneMesh_js753")
 
 [node name="Tile_0_0" type="MeshInstance3D" parent="Ground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 30)
 cast_shadow = 0
-mesh = SubResource("PlaneMesh_h3xp1")
+mesh = SubResource("PlaneMesh_js753")
 
 [node name="Tile_0_1" type="MeshInstance3D" parent="Ground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 110)
 cast_shadow = 0
-mesh = SubResource("PlaneMesh_h3xp1")
+mesh = SubResource("PlaneMesh_js753")
 
 [node name="Tile_0_2" type="MeshInstance3D" parent="Ground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 190)
 cast_shadow = 0
-mesh = SubResource("PlaneMesh_h3xp1")
+mesh = SubResource("PlaneMesh_js753")
 
 [node name="Tile_1_-1" type="MeshInstance3D" parent="Ground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0, -50)
 cast_shadow = 0
-mesh = SubResource("PlaneMesh_h3xp1")
+mesh = SubResource("PlaneMesh_js753")
 
 [node name="Tile_1_0" type="MeshInstance3D" parent="Ground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0, 30)
 cast_shadow = 0
-mesh = SubResource("PlaneMesh_h3xp1")
+mesh = SubResource("PlaneMesh_js753")
 
 [node name="Tile_1_1" type="MeshInstance3D" parent="Ground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0, 110)
 cast_shadow = 0
-mesh = SubResource("PlaneMesh_h3xp1")
+mesh = SubResource("PlaneMesh_js753")
 
 [node name="Tile_1_2" type="MeshInstance3D" parent="Ground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0, 190)
 cast_shadow = 0
-mesh = SubResource("PlaneMesh_h3xp1")
+mesh = SubResource("PlaneMesh_js753")
 
 [node name="GroundBody" type="StaticBody3D" parent="."]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GroundBody"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 70)
-shape = SubResource("BoxShape3D_0uyfq")
+shape = SubResource("BoxShape3D_73j0n")
 
 [node name="Drive" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 61)
 cast_shadow = 0
-mesh = SubResource("PlaneMesh_8ib3x")
+mesh = SubResource("PlaneMesh_taknq")
 
 [node name="Fence" type="Node3D" parent="."]
 
-[node name="Fence_L_0" type="Node3D" parent="Fence" instance=ExtResource("4_chtfa")]
+[node name="Fence_L_0" type="Node3D" parent="Fence" instance=ExtResource("4_trsbm")]
 transform = Transform3D(0.394331, 0, 0, 0, 0.394331, 0, 0, 0, 0.394331, -7.8, 0, 72)
 
-[node name="Fence_L_1" type="Node3D" parent="Fence" instance=ExtResource("4_chtfa")]
+[node name="Fence_L_1" type="Node3D" parent="Fence" instance=ExtResource("4_trsbm")]
 transform = Transform3D(0.394331, 0, 0, 0, 0.394331, 0, 0, 0, 0.394331, -11, 0, 72)
 
-[node name="Fence_L_2" type="Node3D" parent="Fence" instance=ExtResource("4_chtfa")]
+[node name="Fence_L_2" type="Node3D" parent="Fence" instance=ExtResource("4_trsbm")]
 transform = Transform3D(0.394331, 0, 0, 0, 0.394331, 0, 0, 0, 0.394331, -14.2, 0, 72)
 
-[node name="Fence_L_3" type="Node3D" parent="Fence" instance=ExtResource("4_chtfa")]
+[node name="Fence_L_3" type="Node3D" parent="Fence" instance=ExtResource("4_trsbm")]
 transform = Transform3D(0.394331, 0, 0, 0, 0.394331, 0, 0, 0, 0.394331, -17.4, 0, 72)
 
-[node name="Fence_L_4" type="Node3D" parent="Fence" instance=ExtResource("4_chtfa")]
+[node name="Fence_L_4" type="Node3D" parent="Fence" instance=ExtResource("4_trsbm")]
 transform = Transform3D(0.394331, 0, 0, 0, 0.394331, 0, 0, 0, 0.394331, -20.6, 0, 72)
 
-[node name="Fence_L_5" type="Node3D" parent="Fence" instance=ExtResource("4_chtfa")]
+[node name="Fence_L_5" type="Node3D" parent="Fence" instance=ExtResource("4_trsbm")]
 transform = Transform3D(0.394331, 0, 0, 0, 0.394331, 0, 0, 0, 0.394331, -23.8, 0, 72)
 
-[node name="Fence_L_6" type="Node3D" parent="Fence" instance=ExtResource("4_chtfa")]
+[node name="Fence_L_6" type="Node3D" parent="Fence" instance=ExtResource("4_trsbm")]
 transform = Transform3D(0.394331, 0, 0, 0, 0.394331, 0, 0, 0, 0.394331, -27, 0, 72)
 
 [node name="FenceBody_L" type="StaticBody3D" parent="Fence"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 1, 72)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Fence/FenceBody_L"]
-shape = SubResource("BoxShape3D_caikc")
+shape = SubResource("BoxShape3D_0grtl")
 
-[node name="Fence_R_0" type="Node3D" parent="Fence" instance=ExtResource("4_chtfa")]
+[node name="Fence_R_0" type="Node3D" parent="Fence" instance=ExtResource("4_trsbm")]
 transform = Transform3D(0.394331, 0, 0, 0, 0.394331, 0, 0, 0, 0.394331, 7.8, 0, 72)
 
-[node name="Fence_R_1" type="Node3D" parent="Fence" instance=ExtResource("4_chtfa")]
+[node name="Fence_R_1" type="Node3D" parent="Fence" instance=ExtResource("4_trsbm")]
 transform = Transform3D(0.394331, 0, 0, 0, 0.394331, 0, 0, 0, 0.394331, 11, 0, 72)
 
-[node name="Fence_R_2" type="Node3D" parent="Fence" instance=ExtResource("4_chtfa")]
+[node name="Fence_R_2" type="Node3D" parent="Fence" instance=ExtResource("4_trsbm")]
 transform = Transform3D(0.394331, 0, 0, 0, 0.394331, 0, 0, 0, 0.394331, 14.2, 0, 72)
 
-[node name="Fence_R_3" type="Node3D" parent="Fence" instance=ExtResource("4_chtfa")]
+[node name="Fence_R_3" type="Node3D" parent="Fence" instance=ExtResource("4_trsbm")]
 transform = Transform3D(0.394331, 0, 0, 0, 0.394331, 0, 0, 0, 0.394331, 17.4, 0, 72)
 
-[node name="Fence_R_4" type="Node3D" parent="Fence" instance=ExtResource("4_chtfa")]
+[node name="Fence_R_4" type="Node3D" parent="Fence" instance=ExtResource("4_trsbm")]
 transform = Transform3D(0.394331, 0, 0, 0, 0.394331, 0, 0, 0, 0.394331, 20.6, 0, 72)
 
-[node name="Fence_R_5" type="Node3D" parent="Fence" instance=ExtResource("4_chtfa")]
+[node name="Fence_R_5" type="Node3D" parent="Fence" instance=ExtResource("4_trsbm")]
 transform = Transform3D(0.394331, 0, 0, 0, 0.394331, 0, 0, 0, 0.394331, 23.8, 0, 72)
 
-[node name="Fence_R_6" type="Node3D" parent="Fence" instance=ExtResource("4_chtfa")]
+[node name="Fence_R_6" type="Node3D" parent="Fence" instance=ExtResource("4_trsbm")]
 transform = Transform3D(0.394331, 0, 0, 0, 0.394331, 0, 0, 0, 0.394331, 27, 0, 72)
 
 [node name="FenceBody_R" type="StaticBody3D" parent="Fence"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.4, 1, 72)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Fence/FenceBody_R"]
-shape = SubResource("BoxShape3D_5ml6u")
+shape = SubResource("BoxShape3D_onjm0")
 
 [node name="GatePillar_-5" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 2.1, 72)
 
 [node name="Mesh" type="MeshInstance3D" parent="GatePillar_-5"]
-mesh = SubResource("BoxMesh_tjlbu")
+mesh = SubResource("BoxMesh_nhdxy")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GatePillar_-5"]
-shape = SubResource("BoxShape3D_4sysw")
+shape = SubResource("BoxShape3D_na7sb")
 
 [node name="GateLantern_-5" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 4.6, 72.6)
-script = ExtResource("6_1dkxn")
+script = ExtResource("6_lbkal")
 flicker = true
 base_energy = 0.9
 
@@ -219,14 +219,14 @@ omni_range = 9.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 2.1, 72)
 
 [node name="Mesh" type="MeshInstance3D" parent="GatePillar_5"]
-mesh = SubResource("BoxMesh_lde40")
+mesh = SubResource("BoxMesh_x4s0a")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GatePillar_5"]
-shape = SubResource("BoxShape3D_emvbw")
+shape = SubResource("BoxShape3D_jhglh")
 
 [node name="GateLantern_5" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 4.6, 72.6)
-script = ExtResource("6_1dkxn")
+script = ExtResource("6_lbkal")
 flicker = true
 base_energy = 0.9
 
@@ -235,63 +235,63 @@ light_color = Color(1, 0.65, 0.3, 1)
 light_energy = 0.9
 omni_range = 9.0
 
-[node name="GateLeaf_L" type="Node3D" parent="." instance=ExtResource("7_ma3ck")]
+[node name="GateLeaf_L" type="Node3D" parent="." instance=ExtResource("7_q4dv5")]
 transform = Transform3D(0.345334, 0, -1.62467, 0, 1.66097, 0, 1.62467, 0, 0.345334, -4.75, 0.0261548, 71.7)
 
-[node name="GateLeaf_R" type="Node3D" parent="." instance=ExtResource("7_ma3ck")]
+[node name="GateLeaf_R" type="Node3D" parent="." instance=ExtResource("7_q4dv5")]
 transform = Transform3D(1.66097, 0, 0, 0, 1.66097, 0, 0, 0, 1.66097, 7.4, 0.0130774, 72)
 
 [node name="GateBody_R" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1.2, 72)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GateBody_R"]
-shape = SubResource("BoxShape3D_w3j0v")
+shape = SubResource("BoxShape3D_16bps")
 
-[node name="Statue_-7" type="Node3D" parent="." instance=ExtResource("8_blfcw")]
+[node name="Statue_-7" type="Node3D" parent="." instance=ExtResource("8_et65q")]
 transform = Transform3D(-1.60929, 0, -1.40689e-07, 0, 1.60929, 0, 1.40689e-07, 0, -1.60929, -7.5, 0.52562, 38)
 
 [node name="StatueBase_-7" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0.25, 38)
 
 [node name="Mesh" type="MeshInstance3D" parent="StatueBase_-7"]
-mesh = SubResource("BoxMesh_kgbbf")
+mesh = SubResource("BoxMesh_p02lt")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="StatueBase_-7"]
-shape = SubResource("BoxShape3D_oossq")
+shape = SubResource("BoxShape3D_1idaj")
 
-[node name="Statue_7" type="Node3D" parent="." instance=ExtResource("8_blfcw")]
+[node name="Statue_7" type="Node3D" parent="." instance=ExtResource("8_et65q")]
 transform = Transform3D(-1.48225, 0, -0.626687, 0, 1.60929, 0, 0.626687, 0, -1.48225, 7.5, 0.52562, 38)
 
 [node name="StatueBase_7" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.25, 38)
 
 [node name="Mesh" type="MeshInstance3D" parent="StatueBase_7"]
-mesh = SubResource("BoxMesh_igl5g")
+mesh = SubResource("BoxMesh_e3jgj")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="StatueBase_7"]
-shape = SubResource("BoxShape3D_al5oo")
+shape = SubResource("BoxShape3D_7h6w1")
 
-[node name="DriveLamp_48_-3" type="Node3D" parent="." instance=ExtResource("9_nvhg6")]
+[node name="DriveLamp_48_-3" type="Node3D" parent="." instance=ExtResource("9_wbltw")]
 transform = Transform3D(1.791, 0, 0, 0, 1.791, 0, 0, 0, 1.791, -3.8, 0.707308, 48)
 
-[node name="DriveLamp_48_3" type="Node3D" parent="." instance=ExtResource("9_nvhg6")]
+[node name="DriveLamp_48_3" type="Node3D" parent="." instance=ExtResource("9_wbltw")]
 transform = Transform3D(1.791, 0, 0, 0, 1.791, 0, 0, 0, 1.791, 3.8, 0.707308, 48)
 
-[node name="DriveLamp_62_-3" type="Node3D" parent="." instance=ExtResource("9_nvhg6")]
+[node name="DriveLamp_62_-3" type="Node3D" parent="." instance=ExtResource("9_wbltw")]
 transform = Transform3D(1.791, 0, 0, 0, 1.791, 0, 0, 0, 1.791, -3.8, 0.707308, 62)
 
-[node name="DriveLamp_62_3" type="Node3D" parent="." instance=ExtResource("9_nvhg6")]
+[node name="DriveLamp_62_3" type="Node3D" parent="." instance=ExtResource("9_wbltw")]
 transform = Transform3D(1.791, 0, 0, 0, 1.791, 0, 0, 0, 1.791, 3.8, 0.707308, 62)
 
-[node name="DriveLamp_88_-3" type="Node3D" parent="." instance=ExtResource("9_nvhg6")]
+[node name="DriveLamp_88_-3" type="Node3D" parent="." instance=ExtResource("9_wbltw")]
 transform = Transform3D(1.791, 0, 0, 0, 1.791, 0, 0, 0, 1.791, -3.8, 0.707308, 88)
 
-[node name="DriveLamp_88_3" type="Node3D" parent="." instance=ExtResource("9_nvhg6")]
+[node name="DriveLamp_88_3" type="Node3D" parent="." instance=ExtResource("9_wbltw")]
 transform = Transform3D(1.791, 0, 0, 0, 1.791, 0, 0, 0, 1.791, 3.8, 0.707308, 88)
 
 [node name="DriveLight_62" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 62)
-script = ExtResource("6_1dkxn")
+script = ExtResource("6_lbkal")
 flicker = false
 base_energy = 1.1
 
@@ -302,7 +302,7 @@ omni_range = 16.0
 
 [node name="DriveLight_88" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 88)
-script = ExtResource("6_1dkxn")
+script = ExtResource("6_lbkal")
 flicker = true
 base_energy = 1.1
 
@@ -313,140 +313,140 @@ omni_range = 16.0
 
 [node name="Trees" type="Node3D" parent="."]
 
-[node name="Tree_0" type="StaticBody3D" parent="Trees" instance=ExtResource("10_4jr7v")]
+[node name="Tree_0" type="StaticBody3D" parent="Trees" instance=ExtResource("10_vey27")]
 transform = Transform3D(-2.21474, 0, -0.994495, 0, 2.42777, 0, 0.994495, 0, -2.21474, 40.7021, 0, -57.3752)
 
-[node name="Tree_1" type="StaticBody3D" parent="Trees" instance=ExtResource("11_xkgtk")]
+[node name="Tree_1" type="StaticBody3D" parent="Trees" instance=ExtResource("11_cdem7")]
 transform = Transform3D(-0.400647, 0, -1.06043, 0, 1.13359, 0, 1.06043, 0, -0.400647, 28.213, 0, 27.6114)
 
-[node name="Tree_2" type="StaticBody3D" parent="Trees" instance=ExtResource("12_0gimg")]
+[node name="Tree_2" type="StaticBody3D" parent="Trees" instance=ExtResource("12_pyneo")]
 transform = Transform3D(0.277153, 0, -3.08022, 0, 3.09266, 0, 3.08022, 0, 0.277153, 43.8335, 0, -19.3381)
 
-[node name="Tree_3" type="StaticBody3D" parent="Trees" instance=ExtResource("11_xkgtk")]
+[node name="Tree_3" type="StaticBody3D" parent="Trees" instance=ExtResource("11_cdem7")]
 transform = Transform3D(1.01044, 0, -0.298116, 0, 1.0535, 0, 0.298116, 0, 1.01044, -11.102, 0, 43.6543)
 
-[node name="Tree_4" type="StaticBody3D" parent="Trees" instance=ExtResource("12_0gimg")]
+[node name="Tree_4" type="StaticBody3D" parent="Trees" instance=ExtResource("12_pyneo")]
 transform = Transform3D(3.09121, 0, 0.32108, 0, 3.10784, 0, -0.32108, 0, 3.09121, 15.8126, 0, -65.4558)
 
-[node name="Tree_5" type="StaticBody3D" parent="Trees" instance=ExtResource("12_0gimg")]
+[node name="Tree_5" type="StaticBody3D" parent="Trees" instance=ExtResource("12_pyneo")]
 transform = Transform3D(1.68954, 0, 3.06035, 0, 3.49575, 0, -3.06035, 0, 1.68954, 57.3452, 0, 65.8675)
 
-[node name="Tree_6" type="StaticBody3D" parent="Trees" instance=ExtResource("10_4jr7v")]
+[node name="Tree_6" type="StaticBody3D" parent="Trees" instance=ExtResource("10_vey27")]
 transform = Transform3D(1.56565, 0, -0.813554, 0, 1.76441, 0, 0.813554, 0, 1.56565, -67.03, 0, 9.04165)
 
-[node name="Tree_7" type="StaticBody3D" parent="Trees" instance=ExtResource("10_4jr7v")]
+[node name="Tree_7" type="StaticBody3D" parent="Trees" instance=ExtResource("10_vey27")]
 transform = Transform3D(-2.17383, 0, -0.310489, 0, 2.19589, 0, 0.310489, 0, -2.17383, 16.6166, 0, 16.1577)
 
-[node name="Tree_8" type="StaticBody3D" parent="Trees" instance=ExtResource("12_0gimg")]
+[node name="Tree_8" type="StaticBody3D" parent="Trees" instance=ExtResource("12_pyneo")]
 transform = Transform3D(2.71595, 0, 1.63688, 0, 3.17108, 0, -1.63688, 0, 2.71595, 16.3861, 0, 60.976)
 
-[node name="Tree_9" type="StaticBody3D" parent="Trees" instance=ExtResource("12_0gimg")]
+[node name="Tree_9" type="StaticBody3D" parent="Trees" instance=ExtResource("12_pyneo")]
 transform = Transform3D(1.97849, 0, 1.56912, 0, 2.52518, 0, -1.56912, 0, 1.97849, 45.9449, 0, -36.3994)
 
-[node name="Tree_10" type="StaticBody3D" parent="Trees" instance=ExtResource("12_0gimg")]
+[node name="Tree_10" type="StaticBody3D" parent="Trees" instance=ExtResource("12_pyneo")]
 transform = Transform3D(0.346994, 0, 3.28064, 0, 3.29894, 0, -3.28064, 0, 0.346994, -56.5786, 0, -55.9567)
 
-[node name="Tree_11" type="StaticBody3D" parent="Trees" instance=ExtResource("12_0gimg")]
+[node name="Tree_11" type="StaticBody3D" parent="Trees" instance=ExtResource("12_pyneo")]
 transform = Transform3D(-0.845244, 0, 2.56805, 0, 2.70358, 0, -2.56805, 0, -0.845244, 36.9369, 0, 35.2688)
 
-[node name="Tree_12" type="StaticBody3D" parent="Trees" instance=ExtResource("12_0gimg")]
+[node name="Tree_12" type="StaticBody3D" parent="Trees" instance=ExtResource("12_pyneo")]
 transform = Transform3D(-0.286676, 0, 2.75974, 0, 2.77459, 0, -2.75974, 0, -0.286676, -37.2155, 0, 21.9434)
 
-[node name="Tree_13" type="StaticBody3D" parent="Trees" instance=ExtResource("13_johxv")]
+[node name="Tree_13" type="StaticBody3D" parent="Trees" instance=ExtResource("13_4e7vi")]
 transform = Transform3D(-0.524388, 0, 0.907836, 0, 1.0484, 0, -0.907836, 0, -0.524388, -57.3156, 0, 30.114)
 
-[node name="Tree_14" type="StaticBody3D" parent="Trees" instance=ExtResource("12_0gimg")]
+[node name="Tree_14" type="StaticBody3D" parent="Trees" instance=ExtResource("12_pyneo")]
 transform = Transform3D(-2.50672, 0, -0.0234712, 0, 2.50683, 0, 0.0234712, 0, -2.50672, 64.7739, 0, -11.336)
 
-[node name="Tree_15" type="StaticBody3D" parent="Trees" instance=ExtResource("11_xkgtk")]
+[node name="Tree_15" type="StaticBody3D" parent="Trees" instance=ExtResource("11_cdem7")]
 transform = Transform3D(-0.926179, 0, -0.803785, 0, 1.22633, 0, 0.803785, 0, -0.926179, 14.6791, 0, 55.9249)
 
-[node name="Tree_16" type="StaticBody3D" parent="Trees" instance=ExtResource("12_0gimg")]
+[node name="Tree_16" type="StaticBody3D" parent="Trees" instance=ExtResource("12_pyneo")]
 transform = Transform3D(-2.15246, 0, -1.21972, 0, 2.47403, 0, 1.21972, 0, -2.15246, -2.71368, 0, -28.2498)
 
-[node name="Tree_17" type="StaticBody3D" parent="Trees" instance=ExtResource("10_4jr7v")]
+[node name="Tree_17" type="StaticBody3D" parent="Trees" instance=ExtResource("10_vey27")]
 transform = Transform3D(-1.51263, 0, -2.03945, 0, 2.53918, 0, 2.03945, 0, -1.51263, 38.3721, 0, 26.6584)
 
-[node name="Tree_18" type="StaticBody3D" parent="Trees" instance=ExtResource("12_0gimg")]
+[node name="Tree_18" type="StaticBody3D" parent="Trees" instance=ExtResource("12_pyneo")]
 transform = Transform3D(-1.18433, 0, -2.97759, 0, 3.20448, 0, 2.97759, 0, -1.18433, -50.306, 0, 8.95596)
 
-[node name="Tree_19" type="StaticBody3D" parent="Trees" instance=ExtResource("11_xkgtk")]
+[node name="Tree_19" type="StaticBody3D" parent="Trees" instance=ExtResource("11_cdem7")]
 transform = Transform3D(1.19393, 0, -0.849248, 0, 1.46516, 0, 0.849248, 0, 1.19393, 45.2235, 0, -5.18423)
 
-[node name="Tree_20" type="StaticBody3D" parent="Trees" instance=ExtResource("11_xkgtk")]
+[node name="Tree_20" type="StaticBody3D" parent="Trees" instance=ExtResource("11_cdem7")]
 transform = Transform3D(0.897476, 0, 0.688607, 0, 1.13121, 0, -0.688607, 0, 0.897476, -60.4299, 0, 54.2732)
 
-[node name="Tree_21" type="StaticBody3D" parent="Trees" instance=ExtResource("13_johxv")]
+[node name="Tree_21" type="StaticBody3D" parent="Trees" instance=ExtResource("13_4e7vi")]
 transform = Transform3D(1.31136, 0, -0.0873328, 0, 1.31426, 0, 0.0873328, 0, 1.31136, 56.4993, 0, -59.7158)
 
-[node name="Tree_22" type="StaticBody3D" parent="Trees" instance=ExtResource("13_johxv")]
+[node name="Tree_22" type="StaticBody3D" parent="Trees" instance=ExtResource("13_4e7vi")]
 transform = Transform3D(-0.604914, 0, -1.47913, 0, 1.59805, 0, 1.47913, 0, -0.604914, -8.48119, 0, 29.0093)
 
-[node name="Tree_23" type="StaticBody3D" parent="Trees" instance=ExtResource("12_0gimg")]
+[node name="Tree_23" type="StaticBody3D" parent="Trees" instance=ExtResource("12_pyneo")]
 transform = Transform3D(-1.63288, 0, 1.73748, 0, 2.38435, 0, -1.73748, 0, -1.63288, -54.1213, 0, 7.29816)
 
-[node name="Tree_24" type="StaticBody3D" parent="Trees" instance=ExtResource("11_xkgtk")]
+[node name="Tree_24" type="StaticBody3D" parent="Trees" instance=ExtResource("11_cdem7")]
 transform = Transform3D(-1.09973, 0, 0.605115, 0, 1.25521, 0, -0.605115, 0, -1.09973, -59.5247, 0, -11.9945)
 
-[node name="Tree_25" type="StaticBody3D" parent="Trees" instance=ExtResource("11_xkgtk")]
+[node name="Tree_25" type="StaticBody3D" parent="Trees" instance=ExtResource("11_cdem7")]
 transform = Transform3D(-1.20815, 0, 0.199495, 0, 1.22451, 0, -0.199495, 0, -1.20815, -39.4198, 0, 19.4951)
 
-[node name="Tree_26" type="StaticBody3D" parent="Trees" instance=ExtResource("12_0gimg")]
+[node name="Tree_26" type="StaticBody3D" parent="Trees" instance=ExtResource("12_pyneo")]
 transform = Transform3D(-2.25349, 0, -0.92223, 0, 2.4349, 0, 0.92223, 0, -2.25349, 50.4968, 0, 48.818)
 
-[node name="Tree_27" type="StaticBody3D" parent="Trees" instance=ExtResource("12_0gimg")]
+[node name="Tree_27" type="StaticBody3D" parent="Trees" instance=ExtResource("12_pyneo")]
 transform = Transform3D(-2.27955, 0, -1.81117, 0, 2.91148, 0, 1.81117, 0, -2.27955, -35.33, 0, 47.8415)
 
-[node name="Tree_28" type="StaticBody3D" parent="Trees" instance=ExtResource("10_4jr7v")]
+[node name="Tree_28" type="StaticBody3D" parent="Trees" instance=ExtResource("10_vey27")]
 transform = Transform3D(2.72114, 0, 0.350405, 0, 2.7436, 0, -0.350405, 0, 2.72114, -22.2976, 0, -58.9525)
 
-[node name="Tree_29" type="StaticBody3D" parent="Trees" instance=ExtResource("12_0gimg")]
+[node name="Tree_29" type="StaticBody3D" parent="Trees" instance=ExtResource("12_pyneo")]
 transform = Transform3D(-0.455913, 0, 2.51263, 0, 2.55366, 0, -2.51263, 0, -0.455913, -30.7948, 0, -41.0524)
 
-[node name="Tree_30" type="StaticBody3D" parent="Trees" instance=ExtResource("11_xkgtk")]
+[node name="Tree_30" type="StaticBody3D" parent="Trees" instance=ExtResource("11_cdem7")]
 transform = Transform3D(1.01764, 0, -0.192991, 0, 1.03578, 0, 0.192991, 0, 1.01764, -56.3874, 0, 49.8875)
 
-[node name="Tree_31" type="StaticBody3D" parent="Trees" instance=ExtResource("12_0gimg")]
+[node name="Tree_31" type="StaticBody3D" parent="Trees" instance=ExtResource("12_pyneo")]
 transform = Transform3D(-2.91052, 0, 0.148016, 0, 2.91428, 0, -0.148016, 0, -2.91052, -33.7157, 0, 17.4299)
 
-[node name="Tree_32" type="StaticBody3D" parent="Trees" instance=ExtResource("10_4jr7v")]
+[node name="Tree_32" type="StaticBody3D" parent="Trees" instance=ExtResource("10_vey27")]
 transform = Transform3D(1.59141, 0, 1.41459, 0, 2.12924, 0, -1.41459, 0, 1.59141, -24.6077, 0, -47.1302)
 
-[node name="Tree_33" type="StaticBody3D" parent="Trees" instance=ExtResource("12_0gimg")]
+[node name="Tree_33" type="StaticBody3D" parent="Trees" instance=ExtResource("12_pyneo")]
 transform = Transform3D(1.13, 0, 3.06782, 0, 3.26931, 0, -3.06782, 0, 1.13, -46.6382, 0, 23.6052)
 
-[node name="Tree_34" type="StaticBody3D" parent="Trees" instance=ExtResource("10_4jr7v")]
+[node name="Tree_34" type="StaticBody3D" parent="Trees" instance=ExtResource("10_vey27")]
 transform = Transform3D(-0.830885, 0, -1.74217, 0, 1.93016, 0, 1.74217, 0, -0.830885, 12.6695, 0, 51.4454)
 
-[node name="Tree_35" type="StaticBody3D" parent="Trees" instance=ExtResource("12_0gimg")]
+[node name="Tree_35" type="StaticBody3D" parent="Trees" instance=ExtResource("12_pyneo")]
 transform = Transform3D(0.424335, 0, -3.76871, 0, 3.79252, 0, 3.76871, 0, 0.424335, -6.93081, 0, -41.8063)
 
-[node name="Tree_36" type="StaticBody3D" parent="Trees" instance=ExtResource("11_xkgtk")]
+[node name="Tree_36" type="StaticBody3D" parent="Trees" instance=ExtResource("11_cdem7")]
 transform = Transform3D(-0.79482, 0, -0.780533, 0, 1.11399, 0, 0.780533, 0, -0.79482, 2.89268, 0, -39.3863)
 
-[node name="Tree_37" type="StaticBody3D" parent="Trees" instance=ExtResource("12_0gimg")]
+[node name="Tree_37" type="StaticBody3D" parent="Trees" instance=ExtResource("12_pyneo")]
 transform = Transform3D(-0.0987631, 0, -3.05229, 0, 3.05389, 0, 3.05229, 0, -0.0987631, 31.7083, 0, 40.5387)
 
-[node name="Tree_38" type="StaticBody3D" parent="Trees" instance=ExtResource("12_0gimg")]
+[node name="Tree_38" type="StaticBody3D" parent="Trees" instance=ExtResource("12_pyneo")]
 transform = Transform3D(0.743317, 0, -2.54013, 0, 2.64665, 0, 2.54013, 0, 0.743317, -48.5454, 0, -33.7213)
 
-[node name="Tree_39" type="StaticBody3D" parent="Trees" instance=ExtResource("12_0gimg")]
+[node name="Tree_39" type="StaticBody3D" parent="Trees" instance=ExtResource("12_pyneo")]
 transform = Transform3D(-1.94561, 0, 1.97781, 0, 2.77437, 0, -1.97781, 0, -1.94561, -4.72041, 0, -39.0504)
 
-[node name="Tree_40" type="StaticBody3D" parent="Trees" instance=ExtResource("11_xkgtk")]
+[node name="Tree_40" type="StaticBody3D" parent="Trees" instance=ExtResource("11_cdem7")]
 transform = Transform3D(1.12173, 0, -0.542572, 0, 1.24606, 0, 0.542572, 0, 1.12173, 25.3443, 0, -48.1814)
 
-[node name="Tree_41" type="StaticBody3D" parent="Trees" instance=ExtResource("11_xkgtk")]
+[node name="Tree_41" type="StaticBody3D" parent="Trees" instance=ExtResource("11_cdem7")]
 transform = Transform3D(-1.03196, 0, -0.641116, 0, 1.2149, 0, 0.641116, 0, -1.03196, 67.5729, 0, 12.6697)
 
-[node name="Tree_42" type="StaticBody3D" parent="Trees" instance=ExtResource("12_0gimg")]
+[node name="Tree_42" type="StaticBody3D" parent="Trees" instance=ExtResource("12_pyneo")]
 transform = Transform3D(-3.03769, 0, 0.761839, 0, 3.13176, 0, -0.761839, 0, -3.03769, -10.5965, 0, -67.6922)
 
-[node name="Tree_43" type="StaticBody3D" parent="Trees" instance=ExtResource("13_johxv")]
+[node name="Tree_43" type="StaticBody3D" parent="Trees" instance=ExtResource("13_4e7vi")]
 transform = Transform3D(-1.23677, 0, 0.674863, 0, 1.40891, 0, -0.674863, 0, -1.23677, -33.8182, 0, -7.81335)
 
-[node name="Tree_44" type="StaticBody3D" parent="Trees" instance=ExtResource("11_xkgtk")]
+[node name="Tree_44" type="StaticBody3D" parent="Trees" instance=ExtResource("11_cdem7")]
 transform = Transform3D(-0.891502, 0, 1.22518, 0, 1.5152, 0, -1.22518, 0, -0.891502, -19.6615, 0, -11.9082)
 
-[node name="Tree_45" type="StaticBody3D" parent="Trees" instance=ExtResource("12_0gimg")]
+[node name="Tree_45" type="StaticBody3D" parent="Trees" instance=ExtResource("12_pyneo")]
 transform = Transform3D(2.48615, 0, 2.82412, 0, 3.76252, 0, -2.82412, 0, 2.48615, 38.7894, 0, 14.701)

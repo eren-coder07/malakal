@@ -347,7 +347,8 @@ func _arms_scene() -> void:
 	var shader: Shader = load("res://arms.gdshader")
 	var S := Vector3(24.0, 139.6, -7.6)
 	for sd in ["L", "R"]:
-		var sg := 1.0 if sd == "R" else -1.0
+		# the Miles rip faces +Z, so its +X arm is his LEFT arm
+		var sg := -1.0 if sd == "R" else 1.0
 		var mesh := _arm_mesh(sg, Vector3(S.x * sg, S.y, S.z), "res://assets/chars/miles/arm_%s.res" % sd)
 		var mi := MeshInstance3D.new()
 		mi.mesh = mesh

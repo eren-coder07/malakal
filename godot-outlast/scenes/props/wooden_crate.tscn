@@ -1,14 +1,14 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="PackedScene" path="res://assets/models/wooden_crate_01/wooden_crate_01.gltf" id="1_44ckv"]
+[ext_resource type="PackedScene" path="res://assets/models/wooden_crate_01/wooden_crate_01.gltf" id="1_y5x4p"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_bhu2y"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_aosw6"]
 size = Vector3(0.825273, 0.349618, 0.408954)
 
 [node name="WoodenCrate" type="StaticBody3D"]
 
-[node name="Model" type="Node3D" parent="." instance=ExtResource("1_44ckv")]
+[node name="Model" type="Node3D" parent="." instance=ExtResource("1_y5x4p")]
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.166876, 0.00833724)
-shape = SubResource("BoxShape3D_bhu2y")
+shape = SubResource("BoxShape3D_aosw6")
