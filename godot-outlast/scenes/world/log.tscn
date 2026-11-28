@@ -1,15 +1,15 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="PackedScene" path="res://assets/models/dead_tree_trunk_02/dead_tree_trunk_02.gltf" id="1_4g1an"]
+[ext_resource type="PackedScene" path="res://assets/models/dead_tree_trunk_02/dead_tree_trunk_02.gltf" id="1_moont"]
 
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_a2jhy"]
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_2eq55"]
 height = 1.05507
 radius = 0.25
 
 [node name="Log" type="StaticBody3D"]
 
-[node name="Model" type="Node3D" parent="." instance=ExtResource("1_4g1an")]
+[node name="Model" type="Node3D" parent="." instance=ExtResource("1_moont")]
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.101265, 0.199184, 0.0272428)
-shape = SubResource("CylinderShape3D_a2jhy")
+shape = SubResource("CylinderShape3D_2eq55")

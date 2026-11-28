@@ -63,6 +63,10 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a == "--selftest":
 			_selftest.call_deferred()
+		if a.begins_with("--shots="):
+			_shots_only.call_deferred(a.substr(8))
+		if a.begins_with("--roll="):
+			car.hand_roll = float(a.substr(7))
 
 func chase_intensity() -> float:
 	return 0.0
@@ -76,9 +80,12 @@ func on_player_dead() -> void:
 func objective_text() -> String:
 	match mode:
 		Mode.DRIVE:
-			return "OBJECTIVE: drive to Hollowbrook Sanatorium  (%d m)" % int(maxf(road_len - car_offset(), 0.0))
+			return "OBJECTIVE: drive to the Hollowbrook estate"
 		_:
 			return "OBJECTIVE: enter the house"
+
+func drive_info() -> Dictionary:
+	return {"speed": car.speed * 3.6, "remaining": maxf(road_len - car_offset(), 0.0), "total": road_len}
 
 func car_offset() -> float:
 	return road.curve.get_closest_offset(road.to_local(car.global_position))
@@ -292,3 +299,8 @@ func _selftest() -> void:
 	print("DRIVE SELFTEST DONE fails=", _fails)
 	Engine.time_scale = 1.0
 	get_tree().quit(1 if _fails > 0 else 0)
+
+func _shots_only(dir: String) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	await harness(dir)
+	get_tree().quit()

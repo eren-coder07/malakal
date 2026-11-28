@@ -215,9 +215,9 @@ func _animate_viewmodel(delta: float) -> void:
 	viewmodel.position = viewmodel.position.lerp(vm, 12.0 * delta)
 	viewmodel.rotation.z = lerpf(viewmodel.rotation.z, -mouse_vel.x * 0.002 - (0.12 if sprinting else 0.0), 8.0 * delta)
 	# camcorder: lifted toward the eye while night vision is on
-	var lift := Vector3(-0.07, 0.085, 0.03) * cam_lift
+	var lift := Vector3(-0.045, 0.05, 0.0) * cam_lift
 	cam_model.position = base_cam_pos + lift
-	cam_model.rotation = base_cam_rot + Vector3(deg_to_rad(10.0) * cam_lift, 0.0, 0.0)
+	cam_model.rotation = base_cam_rot + Vector3(deg_to_rad(6.0) * cam_lift, 0.0, 0.0)
 	# hands follow the camcorder (viewmodel space)
 	var c := Vector3(0.2, -0.17, -0.42) + lift
 	var rwrist := c + Vector3(0.075, -0.075, 0.15)

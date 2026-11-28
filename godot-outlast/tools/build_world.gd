@@ -92,7 +92,7 @@ func _materials() -> void:
 	flat_mat("window_on", Color(0.9, 0.6, 0.2), 0.3, Color(1.0, 0.65, 0.2), 1.4)
 	flat_mat("window_off", Color(0.03, 0.04, 0.06), 0.2)
 	flat_mat("trim_dark", Color(0.06, 0.05, 0.05), 0.9)
-	flat_mat("vinyl", Color(0.05, 0.05, 0.055), 0.75)
+	flat_mat("vinyl", Color(0.10, 0.10, 0.11), 0.6)
 	flat_mat("gauge_glow", Color(0.35, 0.22, 0.08), 0.5, Color(1.0, 0.6, 0.2), 0.35)
 	flat_mat("needle_red", Color(0.9, 0.1, 0.05), 0.5, Color(1.0, 0.15, 0.05), 1.2)
 	flat_mat("mirror", Color(0.08, 0.09, 0.1), 0.1)

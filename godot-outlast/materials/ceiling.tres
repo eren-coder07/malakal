@@ -1,12 +1,12 @@
 [gd_resource type="StandardMaterial3D" load_steps=4 format=3]
 
-[ext_resource type="Texture2D" path="res://assets/tex/ceiling_interior/ceiling_interior_Diffuse.jpg" id="1_jhod6"]
-[ext_resource type="Texture2D" path="res://assets/tex/ceiling_interior/ceiling_interior_nor_gl.jpg" id="2_kfghr"]
-[ext_resource type="Texture2D" path="res://assets/tex/ceiling_interior/ceiling_interior_Rough.jpg" id="3_lxgxi"]
+[ext_resource type="Texture2D" path="res://assets/tex/ceiling_interior/ceiling_interior_Diffuse.jpg" id="1_mfjk4"]
+[ext_resource type="Texture2D" path="res://assets/tex/ceiling_interior/ceiling_interior_nor_gl.jpg" id="2_2yhh1"]
+[ext_resource type="Texture2D" path="res://assets/tex/ceiling_interior/ceiling_interior_Rough.jpg" id="3_pu01h"]
 
 [resource]
-albedo_texture = ExtResource("1_jhod6")
-roughness_texture = ExtResource("3_lxgxi")
+albedo_texture = ExtResource("1_mfjk4")
+roughness_texture = ExtResource("3_pu01h")
 normal_enabled = true
-normal_texture = ExtResource("2_kfghr")
+normal_texture = ExtResource("2_2yhh1")
 uv1_scale = Vector3(0.5, 0.5, 1)

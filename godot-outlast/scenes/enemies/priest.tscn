@@ -1,14 +1,14 @@
 [gd_scene load_steps=4 format=3]
 
-[ext_resource type="Script" path="res://enemy.gd" id="1_863vh"]
-[ext_resource type="PackedScene" path="res://assets/chars/priest/priest.fbx" id="2_jht7w"]
+[ext_resource type="Script" path="res://enemy.gd" id="1_46qbn"]
+[ext_resource type="PackedScene" path="res://assets/chars/priest/priest.fbx" id="2_cryrt"]
 
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ibhh1"]
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_14urs"]
 radius = 0.4
 height = 1.8
 
 [node name="Priest" type="CharacterBody3D" groups=["enemies"]]
-script = ExtResource("1_863vh")
+script = ExtResource("1_46qbn")
 kind = "priest"
 patrol_speed = 1.5
 chase_speed = 3.7
@@ -43,9 +43,9 @@ skin_map = {
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
-shape = SubResource("CapsuleShape3D_ibhh1")
+shape = SubResource("CapsuleShape3D_14urs")
 
 [node name="Body" type="Node3D" parent="."]
 
-[node name="Model" type="Node3D" parent="Body" instance=ExtResource("2_jht7w")]
+[node name="Model" type="Node3D" parent="Body" instance=ExtResource("2_cryrt")]
 transform = Transform3D(-0.41, 0, -3.58433e-08, 0, 0.41, 0, 3.58433e-08, 0, -0.41, 0, 0, 0)

@@ -295,81 +295,72 @@ func _enemy_root(nm: String, kind: String, ps: float, cs: float, dmg: float, gro
 	add(root, Node3D.new(), root, "Body")
 	return root
 
+func _arm_mesh(side: float, shoulder: Vector3, out_path: String) -> ArrayMesh:
+	## Cuts one arm (sleeve + hand) out of the full Outlast "Miles" model and shifts it so the
+	## shoulder is the origin.  side = +1 (right, +X) or -1 (left, -X).
+	var src: ArrayMesh = load("res://assets/chars/miles/miles.obj")
+	var out := ArrayMesh.new()
+	for si in src.get_surface_count():
+		var arr := src.surface_get_arrays(si)
+		var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var norms: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+		var uvs: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+		var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+		var remap := {}
+		var nv := PackedVector3Array()
+		var nn := PackedVector3Array()
+		var nu := PackedVector2Array()
+		var ni := PackedInt32Array()
+		for t in range(0, idx.size(), 3):
+			var ok := true
+			for k in 3:
+				var v := verts[idx[t + k]]
+				if v.x * side < 22.0 or v.y < 92.0:
+					ok = false
+			if not ok:
+				continue
+			for k in 3:
+				var o := idx[t + k]
+				if not remap.has(o):
+					remap[o] = nv.size()
+					nv.append(verts[o] - shoulder)
+					nn.append(norms[o])
+					nu.append(uvs[o])
+				ni.append(remap[o])
+		if ni.size() == 0:
+			continue
+		var na := []
+		na.resize(Mesh.ARRAY_MAX)
+		na[Mesh.ARRAY_VERTEX] = nv
+		na[Mesh.ARRAY_NORMAL] = nn
+		na[Mesh.ARRAY_TEX_UV] = nu
+		na[Mesh.ARRAY_INDEX] = ni
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, na)
+		out.surface_set_material(out.get_surface_count() - 1, src.surface_get_material(si))
+	ResourceSaver.save(out, out_path)
+	return load(out_path)
+
 func _arms_scene() -> void:
 	var root := Node3D.new()
 	root.name = "Arms"
 	root.set_script(load("res://arms.gd"))
-	var sleeve := StandardMaterial3D.new()
-	sleeve.albedo_color = Color(0.26, 0.29, 0.22)
-	sleeve.roughness = 0.9
-	sleeve.emission_enabled = true
-	sleeve.emission = Color(0.26, 0.29, 0.22)
-	sleeve.emission_energy_multiplier = 0.22
-	var skin := StandardMaterial3D.new()
-	skin.albedo_color = Color(0.80, 0.60, 0.48)
-	skin.roughness = 0.62
-	skin.emission_enabled = true
-	skin.emission = Color(0.80, 0.60, 0.48)
-	skin.emission_energy_multiplier = 0.30
+	var shader: Shader = load("res://arms.gdshader")
+	var S := Vector3(24.0, 139.6, -7.6)
 	for sd in ["L", "R"]:
-		var sg := -1.0 if sd == "L" else 1.0
-		var up := MeshInstance3D.new()
-		var upm := CapsuleMesh.new()
-		upm.radius = 0.052
-		upm.height = 0.30
-		upm.material = sleeve
-		up.mesh = upm
-		add(root, up, root, "Upper_" + sd)
-		var el := MeshInstance3D.new()
-		var elm := SphereMesh.new()
-		elm.radius = 0.054
-		elm.height = 0.108
-		elm.material = sleeve
-		el.mesh = elm
-		add(root, el, root, "Elbow_" + sd)
-		var fo := MeshInstance3D.new()
-		var fom := CapsuleMesh.new()
-		fom.radius = 0.040
-		fom.height = 0.27
-		fom.material = skin
-		fo.mesh = fom
-		add(root, fo, root, "Fore_" + sd)
-		var cuff := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.top_radius = 0.056
-		cm.bottom_radius = 0.056
-		cm.height = 0.06
-		cm.material = sleeve
-		cuff.mesh = cm
-		add(fo, cuff, root, "Cuff")
-		cuff.position = Vector3(0, -0.095, 0)
-		var hand := Node3D.new()
-		add(root, hand, root, "Hand_" + sd)
-		var palm := MeshInstance3D.new()
-		var pm := BoxMesh.new()
-		pm.size = Vector3(0.085, 0.09, 0.032)
-		pm.material = skin
-		palm.mesh = pm
-		add(hand, palm, root, "Palm")
-		palm.position = Vector3(0, 0.05, 0)
-		for i in 4:
-			var f := MeshInstance3D.new()
-			var fm := CapsuleMesh.new()
-			fm.radius = 0.0095
-			fm.height = 0.075 - absf(i - 1.5) * 0.004
-			fm.material = skin
-			f.mesh = fm
-			add(hand, f, root, "Finger%d" % (i + 1))
-			f.position = Vector3(-0.0315 + i * 0.021, 0.118, 0.006)
-		var th := MeshInstance3D.new()
-		var tm := CapsuleMesh.new()
-		tm.radius = 0.011
-		tm.height = 0.06
-		tm.material = skin
-		th.mesh = tm
-		add(hand, th, root, "Thumb")
-		th.position = Vector3(-sg * 0.052, 0.045, 0.012)
-		th.rotation.z = deg_to_rad(-sg * 38.0)
+		var sg := 1.0 if sd == "R" else -1.0
+		var mesh := _arm_mesh(sg, Vector3(S.x * sg, S.y, S.z), "res://assets/chars/miles/arm_%s.res" % sd)
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.extra_cull_margin = 8.0
+		add(root, mi, root, "ArmMesh_" + sd)
+		for i in mesh.get_surface_count():
+			var src_mat := mesh.surface_get_material(i)
+			var sm := ShaderMaterial.new()
+			sm.shader = shader
+			if src_mat is StandardMaterial3D:
+				sm.set_shader_parameter("albedo_tex", (src_mat as StandardMaterial3D).albedo_texture)
+			mi.set_surface_override_material(i, sm)
 	save_scene(root, "res://scenes/arms.tscn")
 
 func _player_scene() -> void:

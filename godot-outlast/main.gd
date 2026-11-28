@@ -54,7 +54,7 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	var is_harness := false
 	for a in args:
-		if a.begins_with("--tour") or a == "--selftest":
+		if a.begins_with("--tour") or a.begins_with("--shots") or a == "--selftest":
 			is_harness = true
 	if not is_harness:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -62,7 +62,7 @@ func _ready() -> void:
 		Sfx.loop("wind_rain", -22.0, "Ambience")
 		Sfx.play("door_slam", -1.0)
 		player.add_shake(0.9)
-		hud.say("Find the 3 founder pages, unlock the east gate, and escape.\nN night vision · F flashlight · E interact · SHIFT run · CTRL crouch", 7.0)
+		hud.say("HOW TO PLAY\nFind the 3 founder pages, unlock the east gate and escape.\nN night vision (uses battery)  ·  F flashlight  ·  E interact  ·  SHIFT run  ·  CTRL crouch", 8.0)
 		Game.say("The door locked behind me. Okay. Get the story. Get out.", 5.0, "ELIAS")
 		while not nav_done:
 			await get_tree().process_frame
@@ -352,6 +352,11 @@ func _shots(dir: String) -> void:
 			break
 	_view(doc.global_position + Vector3(-1.6, 0, 1.2), -50, -20)
 	await _shot(dir, "04_document_prompt")
+	hud.say(NOTES[0], 9.0)
+	await _frames(22)
+	await _shot(dir, "04b_document_note")
+	hud.note_t = 0.0
+	hud.note.visible = false
 	_view(_cell(14, 7), -90, 0)
 	_place(rick, _cell(14, 7) + Vector3(4.0, 0, 0), Vector3(-1, 0, 0))
 	rick.state = 1

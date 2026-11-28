@@ -1,20 +1,20 @@
 [gd_scene load_steps=6 format=3]
 
-[ext_resource type="Script" path="res://player.gd" id="1_mqeja"]
-[ext_resource type="PackedScene" path="res://assets/models/vintage_video_camera/vintage_video_camera.gltf" id="2_hurr1"]
-[ext_resource type="PackedScene" path="res://scenes/arms.tscn" id="3_l1is0"]
-[ext_resource type="Script" path="res://arms.gd" id="4_nk3rg"]
+[ext_resource type="Script" path="res://player.gd" id="1_ula3u"]
+[ext_resource type="PackedScene" path="res://assets/models/vintage_video_camera/vintage_video_camera.gltf" id="2_2gmmp"]
+[ext_resource type="PackedScene" path="res://scenes/arms.tscn" id="3_bfuu8"]
+[ext_resource type="Script" path="res://arms.gd" id="4_3psm1"]
 
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_q6hgo"]
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_v0uvs"]
 radius = 0.35
 height = 1.7
 
 [node name="Player" type="CharacterBody3D"]
-script = ExtResource("1_mqeja")
+script = ExtResource("1_ula3u")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
-shape = SubResource("CapsuleShape3D_q6hgo")
+shape = SubResource("CapsuleShape3D_v0uvs")
 
 [node name="Head" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
@@ -33,12 +33,10 @@ spot_angle_attenuation = 0.8
 
 [node name="ViewModel" type="Node3D" parent="Head/Camera3D"]
 
-[node name="Camcorder" type="Node3D" parent="Head/Camera3D/ViewModel" instance=ExtResource("2_hurr1")]
+[node name="Camcorder" type="Node3D" parent="Head/Camera3D/ViewModel" instance=ExtResource("2_2gmmp")]
 transform = Transform3D(-6.63208e-08, 0, -1.51724, 0, 1.51724, 0, 1.51724, 0, -6.63208e-08, 0.202433, -0.277297, -0.445571)
 
-[node name="Arms" type="Node3D" parent="Head/Camera3D/ViewModel" instance=ExtResource("3_l1is0")]
-script = ExtResource("4_nk3rg")
+[node name="Arms" type="Node3D" parent="Head/Camera3D/ViewModel" instance=ExtResource("3_bfuu8")]
+script = ExtResource("4_3psm1")
 shoulder_l = Vector3(-0.19, -0.27, 0.12)
 shoulder_r = Vector3(0.19, -0.27, 0.12)
-upper_len = 0.3
-fore_len = 0.27

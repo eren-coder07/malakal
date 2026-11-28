@@ -1,22 +1,22 @@
 [gd_scene load_steps=8 format=3]
 
-[ext_resource type="Script" path="res://menu.gd" id="1_jvru7"]
-[ext_resource type="PackedScene" path="res://scenes/world/estate.tscn" id="2_g60cc"]
-[ext_resource type="Material" path="res://materials/rain.tres" id="3_xbbdd"]
+[ext_resource type="Script" path="res://menu.gd" id="1_axsty"]
+[ext_resource type="PackedScene" path="res://scenes/world/estate.tscn" id="2_2px3x"]
+[ext_resource type="Material" path="res://materials/rain.tres" id="3_hkwct"]
 
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_k7jxv"]
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_pqq7b"]
 sky_top_color = Color(0.015, 0.02, 0.05, 1)
 sky_horizon_color = Color(0.05, 0.06, 0.09, 1)
 sky_energy_multiplier = 0.8
 ground_bottom_color = Color(0.02, 0.025, 0.03, 1)
 ground_horizon_color = Color(0.05, 0.06, 0.09, 1)
 
-[sub_resource type="Sky" id="Sky_r5hlm"]
-sky_material = SubResource("ProceduralSkyMaterial_k7jxv")
+[sub_resource type="Sky" id="Sky_dwso8"]
+sky_material = SubResource("ProceduralSkyMaterial_pqq7b")
 
-[sub_resource type="Environment" id="Environment_hvps2"]
+[sub_resource type="Environment" id="Environment_8rku0"]
 background_mode = 2
-sky = SubResource("Sky_r5hlm")
+sky = SubResource("Sky_dwso8")
 ambient_light_source = 2
 ambient_light_color = Color(0.25, 0.3, 0.45, 1)
 ambient_light_energy = 0.7
@@ -25,22 +25,22 @@ fog_enabled = true
 fog_light_color = Color(0.045, 0.055, 0.075, 1)
 fog_density = 0.012
 
-[sub_resource type="BoxMesh" id="BoxMesh_pl776"]
-material = ExtResource("3_xbbdd")
+[sub_resource type="BoxMesh" id="BoxMesh_774vm"]
+material = ExtResource("3_hkwct")
 size = Vector3(0.012, 0.5, 0.012)
 
 [node name="Menu" type="Node3D"]
-script = ExtResource("1_jvru7")
+script = ExtResource("1_axsty")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment_hvps2")
+environment = SubResource("Environment_8rku0")
 
 [node name="Moon" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.819152, -0.32899, 0.469846, 0, 0.819152, 0.573576, -0.573576, -0.469846, 0.67101, 0, 0, 0)
 light_color = Color(0.6, 0.7, 1, 1)
 light_energy = 0.55
 
-[node name="Estate" type="Node3D" parent="." instance=ExtResource("2_g60cc")]
+[node name="Estate" type="Node3D" parent="." instance=ExtResource("2_2px3x")]
 
 [node name="Camera3D" type="Camera3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3.4, 36)
@@ -52,7 +52,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14, 25)
 amount = 900
 lifetime = 0.7
 visibility_aabb = AABB(-40, -40, -40, 80, 80, 80)
-mesh = SubResource("BoxMesh_pl776")
+mesh = SubResource("BoxMesh_774vm")
 emission_shape = 3
 emission_box_extents = Vector3(30, 0.2, 30)
 direction = Vector3(0, -1, 0)

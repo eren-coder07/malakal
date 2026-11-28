@@ -1,14 +1,14 @@
 [gd_scene load_steps=9 format=3]
 
-[ext_resource type="Script" path="res://main.gd" id="1_p25u7"]
-[ext_resource type="PackedScene" path="res://scenes/level.tscn" id="2_k82oe"]
-[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="3_cccge"]
-[ext_resource type="Script" path="res://player.gd" id="4_6syp3"]
-[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="5_dmxi2"]
-[ext_resource type="Script" path="res://hud.gd" id="6_vg8ai"]
-[ext_resource type="Script" path="res://pause_menu.gd" id="7_kg8wq"]
+[ext_resource type="Script" path="res://main.gd" id="1_ouh08"]
+[ext_resource type="PackedScene" path="res://scenes/level.tscn" id="2_8acvb"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="3_twxi7"]
+[ext_resource type="Script" path="res://player.gd" id="4_mno1v"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="5_talk6"]
+[ext_resource type="Script" path="res://hud.gd" id="6_e3qso"]
+[ext_resource type="Script" path="res://pause_menu.gd" id="7_80cm4"]
 
-[sub_resource type="Environment" id="Environment_dfl3o"]
+[sub_resource type="Environment" id="Environment_1i0rn"]
 background_mode = 1
 ambient_light_source = 2
 ambient_light_color = Color(0.45, 0.5, 0.6, 1)
@@ -19,19 +19,19 @@ fog_light_color = Color(0.025, 0.03, 0.03, 1)
 fog_density = 0.035
 
 [node name="Main" type="Node3D"]
-script = ExtResource("1_p25u7")
+script = ExtResource("1_ouh08")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment_dfl3o")
+environment = SubResource("Environment_1i0rn")
 
-[node name="Level" type="Node3D" parent="." instance=ExtResource("2_k82oe")]
+[node name="Level" type="Node3D" parent="." instance=ExtResource("2_8acvb")]
 
-[node name="Player" type="CharacterBody3D" parent="." instance=ExtResource("3_cccge")]
+[node name="Player" type="CharacterBody3D" parent="." instance=ExtResource("3_twxi7")]
 transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 6, 0.05, 6)
-script = ExtResource("4_6syp3")
+script = ExtResource("4_mno1v")
 
-[node name="HUD" type="CanvasLayer" parent="." instance=ExtResource("5_dmxi2")]
-script = ExtResource("6_vg8ai")
+[node name="HUD" type="CanvasLayer" parent="." instance=ExtResource("5_talk6")]
+script = ExtResource("6_e3qso")
 
 [node name="PauseMenu" type="CanvasLayer" parent="."]
-script = ExtResource("7_kg8wq")
+script = ExtResource("7_80cm4")

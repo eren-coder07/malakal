@@ -33,8 +33,8 @@ func _ready() -> void:
 	sub_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sub_label.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	sub_label.offset_left = 160
-	sub_label.offset_right = -160
+	sub_label.offset_left = 250
+	sub_label.offset_right = -290
 	sub_label.offset_top = -170
 	sub_label.offset_bottom = -90
 	sub_label.mouse_filter = Control.MOUSE_FILTER_IGNORE

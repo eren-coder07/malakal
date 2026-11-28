@@ -23,6 +23,7 @@ var scr: AudioStreamPlayer
 var shake := 0.0
 var lights_on := true
 var use_sim := false
+var hand_roll := 62.0
 var sim_gas := 0.0
 var sim_steer := 0.0
 
@@ -131,5 +132,8 @@ func _physics_process(dt: float) -> void:
 	cam.rotation.y = lerpf(cam.rotation.y, look_yaw, 14.0 * dt)
 	cam.rotation.x = lerpf(cam.rotation.x, look_pitch, 14.0 * dt)
 	cam.rotation.z = -steer * 0.02 * clampf(speed / 10.0, 0.0, 1.0)
-	arms.set_hand("L", arms.to_local(grip_l.global_position), 5.0, 0.9)
-	arms.set_hand("R", arms.to_local(grip_r.global_position), -5.0, 0.9)
+	# the hand mesh extends ~11 cm past the wrist, so aim the wrist short of the rim grip point
+	var gl: Vector3 = arms.to_local(grip_l.global_position)
+	var gr: Vector3 = arms.to_local(grip_r.global_position)
+	arms.set_hand("L", gl - (gl - arms.shoulder_l).normalized() * 0.16, hand_roll)
+	arms.set_hand("R", gr - (gr - arms.shoulder_r).normalized() * 0.16, hand_roll)
